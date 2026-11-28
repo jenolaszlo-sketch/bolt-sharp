@@ -1,0 +1,126 @@
+{
+  "packageSha256": "0acf94048f015312424fb59e8c533769aa3c81f232051de726613e0d6edaecd5",
+  "assemblySha256": "449a7dd96b33249d5f7447d239fcdb8045c38f9ef683dfa87ce8b8addca4e34e",
+  "matrix": {
+    "win-aot8-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "ea78cdc985f4ffbfb7f561079c3cef760c98cc249a2b97e9f4e39f860bb948f5",
+          "size": 4267008,
+          "format": "PE"
+        },
+        "package": {
+          "sha256": "87ce69f8b756c1cee3b34c00d2e7d24eb121b0c230465a8a08623fb9ecbaaf67",
+          "size": 2146816,
+          "format": "PE"
+        }
+      }
+    },
+    "win-aot10-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "7dbd7d86ae18c60446047c36702645e459d3f65a227cfb5cad5ca9cd36882c71",
+          "size": 4265472,
+          "format": "PE"
+        },
+        "package": {
+          "sha256": "d3e189943c9ec0fac9bfe41655a53e936b86d2f49fa092612fb213ec9dfbe81a",
+          "size": 1062400,
+          "format": "PE"
+        }
+      }
+    },
+    "win-trim8-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "38a798d9d3b4cf31ba5ced7e2fba3fce609330ccc1f9356ac8bd922d2aa6d72b",
+          "size": 152064,
+          "format": "PE"
+        },
+        "package": {
+          "sha256": "0a9f14d782aad0da9587d03e01751b940db63e33739ed5fb4824ef9aa493b464",
+          "size": 152064,
+          "format": "PE"
+        }
+      }
+    },
+    "win-trim10-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "1bad4a4ce6508d1a564049141641579ec40c7ccaa24609e3a29c6fb9bc351a09",
+          "size": 162816,
+          "format": "PE"
+        },
+        "package": {
+          "sha256": "edb225985f8fc5f9a1accae13d7bcedff24490a793d3b4f2da3a9c28e7b32942",
+          "size": 162816,
+          "format": "PE"
+        }
+      }
+    },
+    "linux-aot8-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "d8049bcd5f2e06739d592b80b36d1a3b086f64156859ef634295463923914967",
+          "size": 7576904,
+          "format": "ELF"
+        },
+        "package": {
+          "sha256": "31cb3bf1017f92669e36f6d65ef1ac98ab4ea357f571b2032f25158c68b02bdc",
+          "size": 2440672,
+          "format": "ELF"
+        }
+      }
+    },
+    "linux-aot10-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "e033120f6122506b87a02a94942a620baaf46a7e043e187acd9cfc7ff654e788",
+          "size": 6418984,
+          "format": "ELF"
+        },
+        "package": {
+          "sha256": "7f3b3c675159d4a306a2c02d3e0eeacf0ffee1c324f2ca02ab6b9f11599aac39",
+          "size": 1263568,
+          "format": "ELF"
+        }
+      }
+    },
+    "linux-trim8-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "a8775934a53799fada1f55c14f1a641127cecc91ad401cb2588390a9637f791b",
+          "size": 72504,
+          "format": "ELF"
+        },
+        "package": {
+          "sha256": "6472ff3c270232fd0f0898d5be9812c5b6185e7c3c935e6d0368ba5a88a5642a",
+          "size": 72504,
+          "format": "ELF"
+        }
+      }
+    },
+    "linux-trim10-final": {
+      "restoredExact": true,
+      "executables": {
+        "harness": {
+          "sha256": "4a60331c5497e7d2e858cbc1a91c09f1bf329351fe86b94df0ee01a82385112c",
+          "size": 78192,
+          "format": "ELF"
+        },
+        "package": {
+          "sha256": "a187df966ff6667fbac9cb3932c8cdfff3388ea6f7246ad5bffc26da111c84a5",
+          "size": 78192,
+          "format": "ELF"
+        }
+      }
+    }
+  }
+}

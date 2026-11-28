@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "D:/temp/boltsharp-consumer-remed-01/win-aot8-final/package/publish/BoltSharp.AotConsumerPackage.exe"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo\\boltsharp-consumer-remed-01",
+  "environmentOverrides": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+    "DOTNET_NOLOGO": "1",
+    "DOTNET_CLI_HOME": "D:/temp/boltsharp-consumer-remed-01/win-aot8-final/home",
+    "NUGET_PACKAGES": "D:/temp/boltsharp-consumer-remed-01/win-aot8-final/cache",
+    "NUGET_HTTP_CACHE_PATH": "D:/temp/boltsharp-consumer-remed-01/win-aot8-final/http",
+    "MSBUILDDISABLENODEREUSE": "1",
+    "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+    "TEMP": "D:/temp/boltsharp-consumer-remed-01/win-aot8-final/temp",
+    "TMP": "D:/temp/boltsharp-consumer-remed-01/win-aot8-final/temp",
+    "LIB": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\lib\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+  },
+  "deadlineSeconds": 90,
+  "startedUtc": "2026-11-28T09:56:59.387425+00:00",
+  "seconds": 0.436,
+  "exitCode": 0
+}

@@ -1,0 +1,8 @@
+Windows x64, .NET SDK 10.0.401, net8.0 test target
+Candidate a8681614d5ca3b8311ddc73cc9503d6c3ff9aa14
+dotnet test [suite] --artifacts-path [scratch]/artifacts --results-directory [scratch]/results --logger trx -c Release --nologo -v quiet
+Sources: Windows TRX TestRun.ResultSummary.Counters
+boltsharp.tests.dll: 1288 passed, 0 failed, 0 skipped, 1288 total, TRX SHA-256 0f253657a2d03787ff777ffc53fb2216d98bd781464e7fcb19331f7d9d4638d5
+boltsharp.driverinteroptests.dll: 57 passed, 0 failed, 0 skipped, 57 total, TRX SHA-256 9dbd02976e3b4abb7939f368b8cf05bc77976b9ca830855f131ca20570494d18
+boltsharp.driverintegrationtests.dll: 75 passed, 0 failed, 10 skipped, 85 total, TRX SHA-256 0363649ee2cbe243f68eebda09daf520efff9ee1d162916cdb8982c72224d088
+boltsharp.integrationtests.dll: 19 passed, 0 failed, 0 skipped, 19 total, TRX SHA-256 65d402165cba7801ed6c046cdb42ea55ba0e85b4a2c3508c17758bdbd50908a9

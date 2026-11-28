@@ -1,0 +1,24 @@
+git status --short --branch
+## main...origin/main
+git rev-parse main main^{tree} origin/main v1.0.0-preview.2 v1.0.0-preview.2^{}
+2d7396e3aafbdb3a89a44bf90872841cf3c1318c
+9f957794125b5d9492cff4812a9d29621934a6fe
+2d7396e3aafbdb3a89a44bf90872841cf3c1318c
+43707a2fc90d29029a13c82f3cba7e96d7ac1302
+2d7396e3aafbdb3a89a44bf90872841cf3c1318c
+git ls-remote --symref origin HEAD and release tags
+ref: refs/heads/main	HEAD
+2d7396e3aafbdb3a89a44bf90872841cf3c1318c	HEAD
+2d7396e3aafbdb3a89a44bf90872841cf3c1318c	refs/heads/main
+82536976b746f65cef641dc407772659661de0e4	refs/tags/v1.0.0-preview.1
+43707a2fc90d29029a13c82f3cba7e96d7ac1302	refs/tags/v1.0.0-preview.2
+2d7396e3aafbdb3a89a44bf90872841cf3c1318c	refs/tags/v1.0.0-preview.2^{}
+gh release list
+BoltSharp 1.0.0-preview.2	Pre-release	v1.0.0-preview.2	2026-11-26T23:43:57Z
+BoltSharp 1.0.0-preview.1	Pre-release	v1.0.0-preview.1	2026-11-26T17:47:46Z
+NuGet flat-container BoltSharp index
+{"versions":["1.0.0-preview.2"]}
+published baseline CI
+{"conclusion":"success","headSha":"2d7396e3aafbdb3a89a44bf90872841cf3c1318c","status":"completed","url":"https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/45911670261"}
+review candidate
+a8681614d5ca3b8311ddc73cc9503d6c3ff9aa14 561b66de151db54d0200aec12a8fad11e09092e0 jenol <jenolaszlo-sketch@users.noreply.github.com> jenol <jenolaszlo-sketch@users.noreply.github.com>

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "C:\\Users\\Laszlos\\source\\repos\\Solo/boltsharp-consumer-remed-01-evidence/replay/audit_package.py",
+    "C:\\Users\\Laszlos\\source\\repos\\Solo/boltsharp-consumer-remed-01-evidence/packages/BoltSharp.1.0.0-preview.3.nupkg",
+    "1.0.0-preview.3",
+    "a8681614d5ca3b8311ddc73cc9503d6c3ff9aa14",
+    "--nuspec",
+    "C:\\Users\\Laszlos\\source\\repos\\Solo/boltsharp-consumer-remed-01-evidence/raw/candidate-final-BoltSharp.nuspec"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T09:55:12.355225+00:00",
+  "seconds": 0.198,
+  "exitCode": 0
+}

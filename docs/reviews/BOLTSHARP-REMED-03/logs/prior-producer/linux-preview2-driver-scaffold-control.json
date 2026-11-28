@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "wsl.exe",
+    "--distribution",
+    "Ubuntu",
+    "--cd",
+    "/mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight",
+    "--exec",
+    "/usr/bin/env",
+    "NUGET_PACKAGES=/mnt/d/temp/boltsharp-consumer-remed-01/linux-managed/cache",
+    "DOTNET_CLI_TELEMETRY_OPTOUT=1",
+    "/mnt/d/Solo-Consolidation-P05A-R1/linux-tools/dotnet/dotnet",
+    "test",
+    "tests/BoltSharp.DriverIntegrationTests/BoltSharp.DriverIntegrationTests.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "/mnt/d/temp/boltsharp-consumer-remed-01/linux-preview2-driver-scaffold-control",
+    "-p:",
+    "NuGetAudit=false",
+    "--logger",
+    "console;verbosity=normal",
+    "--filter",
+    "FullyQualifiedName~UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt|FullyQualifiedName~ShutdownCompetingWithInjectedTransportFailure_RetainsError"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T09:54:18.278592+00:00",
+  "seconds": 27.172,
+  "exitCode": 1
+}

@@ -1,0 +1,37 @@
+  Determining projects to restore...
+  Restored /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.IntegrationTests/BoltSharp.IntegrationTests.csproj (in 2.05 sec).
+  1 of 2 projects are up-to-date for restore.
+  BoltSharp -> /mnt/d/temp/boltsharp-consumer-remed-01/linux-managed-final/build/bin/BoltSharp/release/BoltSharp.dll
+  BoltSharp.IntegrationTests -> /mnt/d/temp/boltsharp-consumer-remed-01/linux-managed-final/build/bin/BoltSharp.IntegrationTests/release/BoltSharp.IntegrationTests.dll
+Test run for /mnt/d/temp/boltsharp-consumer-remed-01/linux-managed-final/build/bin/BoltSharp.IntegrationTests/release/BoltSharp.IntegrationTests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.15]   Discovering: BoltSharp.IntegrationTests
+[xUnit.net 00:00:00.22]   Discovered:  BoltSharp.IntegrationTests
+[xUnit.net 00:00:00.22]   Starting:    BoltSharp.IntegrationTests
+  Passed BoltSharp.IntegrationTests.Scenarios.FailureRecoveryTests.T06_UnexpectedSocketTermination_IsNotTreatedAsCleanEnd [224 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.FailureRecoveryTests.T06_ProtocolFailure_IsSurfacedAccurately [20 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.FailureRecoveryTests.T06_IncompleteResponse_IsSurfacedAsFailure [6 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.FragmentationTests.T07_HandshakeFragmentation_DriverRejectsIt [20 s]
+  Passed BoltSharp.IntegrationTests.Scenarios.FragmentationTests.T07_PerByteWrites_SplitsHeadersAndStructures [23 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.FragmentationTests.T07_WholeWrites_Baseline [6 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.FragmentationTests.T07_FixedSmallChunks [6 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.FragmentationTests.T07_CoalescedMessages_EquivalentResult [7 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.GraphValueTests.T04_SyntheticGraph_RealDriverReconstructsTypedGraph [14 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.HandshakeTests.T01_LegacyHandshake_IsCapturedDecodedAndSelected [8 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.HandshakeTests.T01_ServerRejectsAllVersions_ConnectionFailsWithoutHello [5 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.InitializationTests.T02_InvalidCredentials_FailsAtDocumentedBoundary [6 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.InitializationTests.T02_Initialization_ObservesHelloThenLogonAndRequiredMetadata [6 ms]
+[xUnit.net 00:00:21.57]   Finished:    BoltSharp.IntegrationTests
+  Passed BoltSharp.IntegrationTests.Scenarios.PaginationTests.T05_Discard_DrainsRemainingRecordsWithoutExtraData [9 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.PaginationTests.T05_EarlySessionDisposal_LeavesConnectionUsable [9 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.PaginationTests.T05_FinitePullSize_MultiplePullsDeliverExactlyTheRecords [20 ms]
+  Passed BoltSharp.IntegrationTests.Scenarios.QueryTests.T03_ReturnScalar_RealDriverReconstructsValue [8 ms]
+  Passed BoltSharp.IntegrationTests.ActualServer.BoltSharpListenerTests.T08_RealListener_LegacyHandshake_BoundaryIsClassified [442 ms]
+  Passed BoltSharp.IntegrationTests.ActualServer.BoltSharpListenerTests.T08_RealListener_ManifestHandshake_BoundaryIsClassified [428 ms]
+
+Test Run Successful.
+Total tests: 19
+     Passed: 19
+ Total time: 22.3687 Seconds
+Results File: /mnt/c/Users/Laszlos/source/repos/Solo/boltsharp-consumer-remed-01-evidence/raw/test-results/linux-managed-final-pipeline.trx

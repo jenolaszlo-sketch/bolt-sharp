@@ -1,0 +1,51 @@
+  Determining projects to restore...
+  Restored /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/src/BoltSharp/BoltSharp.csproj (in 294 ms).
+  Restored /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/BoltSharp.DriverIntegrationTests.csproj (in 1.05 sec).
+  BoltSharp -> /mnt/d/temp/boltsharp-consumer-remed-01/linux-preview2-driver-scaffold-control/bin/BoltSharp/release/BoltSharp.dll
+  BoltSharp.DriverIntegrationTests -> /mnt/d/temp/boltsharp-consumer-remed-01/linux-preview2-driver-scaffold-control/bin/BoltSharp.DriverIntegrationTests/release/BoltSharp.DriverIntegrationTests.dll
+Test run for /mnt/d/temp/boltsharp-consumer-remed-01/linux-preview2-driver-scaffold-control/bin/BoltSharp.DriverIntegrationTests/release/BoltSharp.DriverIntegrationTests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 18.0.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.10]   Discovering: BoltSharp.DriverIntegrationTests
+[xUnit.net 00:00:00.18]   Discovered:  BoltSharp.DriverIntegrationTests
+[xUnit.net 00:00:00.18]   Starting:    BoltSharp.DriverIntegrationTests
+[xUnit.net 00:00:00.27]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:00.27]       String:    "Network is down"
+[xUnit.net 00:00:00.27]       Not found: "dead network"
+[xUnit.net 00:00:00.27]       Stack Trace:
+[xUnit.net 00:00:00.27]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(338,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError()
+[xUnit.net 00:00:00.27]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(338,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError()
+[xUnit.net 00:00:00.27]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.28]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:00.28]       String:    "Network is down"
+[xUnit.net 00:00:00.28]       Not found: "dead network"
+[xUnit.net 00:00:00.28]       Stack Trace:
+[xUnit.net 00:00:00.28]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(111,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt()
+[xUnit.net 00:00:00.28]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(116,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt()
+[xUnit.net 00:00:00.28]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:00.28]   Finished:    BoltSharp.DriverIntegrationTests
+  Failed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError [35 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Network is down"
+Not found: "dead network"
+  Stack Trace:
+     at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 338
+   at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 338
+--- End of stack trace from previous location ---
+  Failed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt [7 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Network is down"
+Not found: "dead network"
+  Stack Trace:
+     at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 111
+   at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-preflight/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 116
+--- End of stack trace from previous location ---
+
+Total tests: 2
+     Failed: 2
+ Total time: 1.1843 Seconds

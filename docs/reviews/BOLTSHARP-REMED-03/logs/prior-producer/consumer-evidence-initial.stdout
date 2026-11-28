@@ -1,0 +1,4 @@
+{"directory": "latticedbsharp-bolt-release-gates-01", "files": 336, "sha256": "52520d3061569bfbd7e1358cfecc516daf43559869eabc5ded9f8a4f94820d79"}
+{"directory": "latticedbsharp-bolt-release-gates-01-qual-01", "files": 254, "sha256": "5027d9b3da098db325eff40fed1c9e41e9e606b6f94447d16761e2a0be850f3c"}
+{"directory": "latticedbsharp-bolt-release-gates-01-owner-acceptance-01", "files": 7, "sha256": "6a4b0ce0a9dbb87c80426059d6d1bc9c38d64dc30b450ee6e85a52869558b3fc"}
+{"branch": "dev/latticedbsharp-bolt-release-gates-01", "revision": "976975e5b9443c32dc1db6fee49661e3aa14b294", "tree": "9a32e64e31a43174745663d4b79db22786241031"}

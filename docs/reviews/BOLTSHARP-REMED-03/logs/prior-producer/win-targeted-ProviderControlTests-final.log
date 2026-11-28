@@ -1,0 +1,35 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  BoltSharp -> D:\temp\boltsharp-consumer-remed-01\targeted\ProviderControlTests\bin\BoltSharp\release\BoltSharp.dll
+C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.Tests\Messages\BoltRequestDecodeTests.cs(71,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.Tests\BoltSharp.Tests.csproj]
+C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.Tests\Messages\BoltRequestDecodeTests.cs(72,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.Tests\BoltSharp.Tests.csproj]
+  BoltSharp.Tests -> D:\temp\boltsharp-consumer-remed-01\targeted\ProviderControlTests\bin\BoltSharp.Tests\release\BoltSharp.Tests.dll
+Test run for D:\temp\boltsharp-consumer-remed-01\targeted\ProviderControlTests\bin\BoltSharp.Tests\release\BoltSharp.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.31)
+[xUnit.net 00:00:00.24]   Discovering: BoltSharp.Tests
+[xUnit.net 00:00:00.46]   Discovered:  BoltSharp.Tests
+[xUnit.net 00:00:00.47]   Starting:    BoltSharp.Tests
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetCanInterruptPrepareAndRetireHandleReturnedAfterCancellation [104 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ClosedButBlockedConnectionsKeepAdmissionAndIndependentSessionsRun [206 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetClosesBeforeUncooperativeInvocationRetires(optionalCancellation: False, lateFailure: True) [168 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetClosesBeforeUncooperativeInvocationRetires(optionalCancellation: True, lateFailure: True) [166 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetClosesBeforeUncooperativeInvocationRetires(optionalCancellation: False, lateFailure: False) [166 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.CooperativeResetRetiresCursorBeforeRepeatedResetAndNewWork(discard: False) [7 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.CooperativeResetRetiresCursorBeforeRepeatedResetAndNewWork(discard: True) [6 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetRecoveryOrGoodbyeClosesWhileDisposeStillOwnsCursor(goodbye: False) [167 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetRecoveryOrGoodbyeClosesWhileDisposeStillOwnsCursor(goodbye: True) [15 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.DisconnectAndRepeatedShutdownRetainActiveInvocation(raceReset: True) [219 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.DisconnectAndRepeatedShutdownRetainActiveInvocation(raceReset: False) [214 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.CleanupOrCancellationCallbackFailureFailsClosed(callbackFailure: False) [14 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.CleanupOrCancellationCallbackFailureFailsClosed(callbackFailure: True) [25 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.TlsCanReadResetWhileProviderOwnsTheSession [289 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.LookaheadOverflowClosesTransportAndRetainsTheOnlyProviderOwner [29 ms]
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.RunningCancellationCallbackRetainsOwnershipThroughTransportClosure [177 ms]
+[xUnit.net 00:00:02.70]   Finished:    BoltSharp.Tests
+  Passed BoltSharp.Tests.Transport.ProviderControlTests.ResetAndNormalCompletionRaceHasOnlyTwoOrderedOutcomes [180 ms]
+
+Test Run Successful.
+Total tests: 17
+     Passed: 17
+ Total time: 3.4884 Seconds

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "dotnet",
+    "pack",
+    "src/BoltSharp/BoltSharp.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "D:/temp/boltsharp-consumer-remed-01/final-pack-a868161",
+    "-o",
+    "C:\\Users\\Laszlos\\source\\repos\\Solo/boltsharp-consumer-remed-01-evidence/packages",
+    "-p:",
+    "NuGetAudit=false",
+    "--source",
+    "D:/nuget-packages"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo\\boltsharp-consumer-remed-01",
+  "environmentOverrides": {
+    "NUGET_PACKAGES": "D:/nuget-packages"
+  },
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T09:55:06.267598+00:00",
+  "seconds": 5.93,
+  "exitCode": 0
+}

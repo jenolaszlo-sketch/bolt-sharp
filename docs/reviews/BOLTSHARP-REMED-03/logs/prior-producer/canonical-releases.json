@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "gh",
+    "release",
+    "list",
+    "-R",
+    "jenolaszlo-sketch/bolt-sharp",
+    "--limit",
+    "20"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T09:27:55.123773+00:00",
+  "seconds": 1.91,
+  "exitCode": 0
+}

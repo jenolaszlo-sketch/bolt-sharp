@@ -1,0 +1,620 @@
+{
+  "conclusion": "success",
+  "databaseId": 46176255536,
+  "event": "pull_request",
+  "headSha": "a8681614d5ca3b8311ddc73cc9503d6c3ff9aa14",
+  "jobs": [
+    {
+      "completedAt": "2026-11-28T18:31:32Z",
+      "conclusion": "success",
+      "databaseId": 141075537459,
+      "name": "Managed Linux regression",
+      "startedAt": "2026-11-28T18:30:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-28T18:30:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-28T18:30:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:51Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-11-28T18:30:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:52Z",
+          "conclusion": "success",
+          "name": "Set up .NET",
+          "number": 3,
+          "startedAt": "2026-11-28T18:30:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:06Z",
+          "conclusion": "success",
+          "name": "Build (Release)",
+          "number": 4,
+          "startedAt": "2026-11-28T18:30:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:29Z",
+          "conclusion": "success",
+          "name": "Test (Release)",
+          "number": 5,
+          "startedAt": "2026-11-28T18:31:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:29Z",
+          "conclusion": "success",
+          "name": "Post Set up .NET",
+          "number": 9,
+          "startedAt": "2026-11-28T18:31:29Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:30Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 10,
+          "startedAt": "2026-11-28T18:31:29Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:30Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "startedAt": "2026-11-28T18:31:30Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536/job/141075537459"
+    },
+    {
+      "completedAt": "2026-11-28T18:31:41Z",
+      "conclusion": "success",
+      "databaseId": 141075537693,
+      "name": "Native AOT (ubuntu-latest / net8.0 / linux-x64)",
+      "startedAt": "2026-11-28T18:30:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-28T18:30:49Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-28T18:30:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:51Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-11-28T18:30:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:51Z",
+          "conclusion": "success",
+          "name": "Set up .NET (8.0.x)",
+          "number": 3,
+          "startedAt": "2026-11-28T18:30:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:59Z",
+          "conclusion": "success",
+          "name": "Pin SDK for this cell and confirm",
+          "number": 4,
+          "startedAt": "2026-11-28T18:30:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:12Z",
+          "conclusion": "success",
+          "name": "Build library package (authoritative dotnet pack)",
+          "number": 5,
+          "startedAt": "2026-11-28T18:30:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:18Z",
+          "conclusion": "success",
+          "name": "AOT and trimming analysis (fail on unexpected warnings)",
+          "number": 6,
+          "startedAt": "2026-11-28T18:31:12Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:32Z",
+          "conclusion": "success",
+          "name": "Publish and execute Native AOT harness (project reference)",
+          "number": 7,
+          "startedAt": "2026-11-28T18:31:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:39Z",
+          "conclusion": "success",
+          "name": "Package-based Native AOT consumer (isolated feed, no public fallback)",
+          "number": 8,
+          "startedAt": "2026-11-28T18:31:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:40Z",
+          "conclusion": "success",
+          "name": "Validate artifact security",
+          "number": 9,
+          "startedAt": "2026-11-28T18:31:39Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:40Z",
+          "conclusion": "success",
+          "name": "Post Set up .NET (8.0.x)",
+          "number": 17,
+          "startedAt": "2026-11-28T18:31:40Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:40Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 18,
+          "startedAt": "2026-11-28T18:31:40Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:40Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "startedAt": "2026-11-28T18:31:40Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536/job/141075537693"
+    },
+    {
+      "completedAt": "2026-11-28T18:32:21Z",
+      "conclusion": "success",
+      "databaseId": 141075537695,
+      "name": "Native AOT (windows-latest / net10.0 / win-x64)",
+      "startedAt": "2026-11-28T18:30:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-28T18:30:49Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-28T18:30:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:58Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-11-28T18:30:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:01Z",
+          "conclusion": "success",
+          "name": "Set up .NET (10.0.x)",
+          "number": 3,
+          "startedAt": "2026-11-28T18:30:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:04Z",
+          "conclusion": "success",
+          "name": "Pin SDK for this cell and confirm",
+          "number": 4,
+          "startedAt": "2026-11-28T18:31:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:18Z",
+          "conclusion": "success",
+          "name": "Build library package (authoritative dotnet pack)",
+          "number": 5,
+          "startedAt": "2026-11-28T18:31:04Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:48Z",
+          "conclusion": "success",
+          "name": "AOT and trimming analysis (fail on unexpected warnings)",
+          "number": 6,
+          "startedAt": "2026-11-28T18:31:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:07Z",
+          "conclusion": "success",
+          "name": "Publish and execute Native AOT harness (project reference)",
+          "number": 7,
+          "startedAt": "2026-11-28T18:31:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:16Z",
+          "conclusion": "success",
+          "name": "Package-based Native AOT consumer (isolated feed, no public fallback)",
+          "number": 8,
+          "startedAt": "2026-11-28T18:32:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:18Z",
+          "conclusion": "success",
+          "name": "Validate artifact security",
+          "number": 9,
+          "startedAt": "2026-11-28T18:32:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:18Z",
+          "conclusion": "success",
+          "name": "Post Set up .NET (10.0.x)",
+          "number": 17,
+          "startedAt": "2026-11-28T18:32:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:20Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 18,
+          "startedAt": "2026-11-28T18:32:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:20Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "startedAt": "2026-11-28T18:32:20Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536/job/141075537695"
+    },
+    {
+      "completedAt": "2026-11-28T18:32:06Z",
+      "conclusion": "success",
+      "databaseId": 141075537725,
+      "name": "Native AOT (windows-latest / net8.0 / win-x64)",
+      "startedAt": "2026-11-28T18:30:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-28T18:30:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-28T18:30:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:58Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-11-28T18:30:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:01Z",
+          "conclusion": "success",
+          "name": "Set up .NET (8.0.x)",
+          "number": 3,
+          "startedAt": "2026-11-28T18:30:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:04Z",
+          "conclusion": "success",
+          "name": "Pin SDK for this cell and confirm",
+          "number": 4,
+          "startedAt": "2026-11-28T18:31:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:20Z",
+          "conclusion": "success",
+          "name": "Build library package (authoritative dotnet pack)",
+          "number": 5,
+          "startedAt": "2026-11-28T18:31:04Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:29Z",
+          "conclusion": "success",
+          "name": "AOT and trimming analysis (fail on unexpected warnings)",
+          "number": 6,
+          "startedAt": "2026-11-28T18:31:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:50Z",
+          "conclusion": "success",
+          "name": "Publish and execute Native AOT harness (project reference)",
+          "number": 7,
+          "startedAt": "2026-11-28T18:31:29Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:01Z",
+          "conclusion": "success",
+          "name": "Package-based Native AOT consumer (isolated feed, no public fallback)",
+          "number": 8,
+          "startedAt": "2026-11-28T18:31:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:02Z",
+          "conclusion": "success",
+          "name": "Validate artifact security",
+          "number": 9,
+          "startedAt": "2026-11-28T18:32:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:02Z",
+          "conclusion": "success",
+          "name": "Post Set up .NET (8.0.x)",
+          "number": 17,
+          "startedAt": "2026-11-28T18:32:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:04Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 18,
+          "startedAt": "2026-11-28T18:32:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:32:05Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "startedAt": "2026-11-28T18:32:04Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536/job/141075537725"
+    },
+    {
+      "completedAt": "2026-11-28T18:31:40Z",
+      "conclusion": "success",
+      "databaseId": 141075537745,
+      "name": "Native AOT (ubuntu-latest / net10.0 / linux-x64)",
+      "startedAt": "2026-11-28T18:30:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-28T18:30:49Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-28T18:30:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:50Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-11-28T18:30:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:51Z",
+          "conclusion": "success",
+          "name": "Set up .NET (10.0.x)",
+          "number": 3,
+          "startedAt": "2026-11-28T18:30:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:59Z",
+          "conclusion": "success",
+          "name": "Pin SDK for this cell and confirm",
+          "number": 4,
+          "startedAt": "2026-11-28T18:30:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:10Z",
+          "conclusion": "success",
+          "name": "Build library package (authoritative dotnet pack)",
+          "number": 5,
+          "startedAt": "2026-11-28T18:30:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:18Z",
+          "conclusion": "success",
+          "name": "AOT and trimming analysis (fail on unexpected warnings)",
+          "number": 6,
+          "startedAt": "2026-11-28T18:31:10Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:32Z",
+          "conclusion": "success",
+          "name": "Publish and execute Native AOT harness (project reference)",
+          "number": 7,
+          "startedAt": "2026-11-28T18:31:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:38Z",
+          "conclusion": "success",
+          "name": "Package-based Native AOT consumer (isolated feed, no public fallback)",
+          "number": 8,
+          "startedAt": "2026-11-28T18:31:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:38Z",
+          "conclusion": "success",
+          "name": "Validate artifact security",
+          "number": 9,
+          "startedAt": "2026-11-28T18:31:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:38Z",
+          "conclusion": "success",
+          "name": "Post Set up .NET (10.0.x)",
+          "number": 17,
+          "startedAt": "2026-11-28T18:31:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:38Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 18,
+          "startedAt": "2026-11-28T18:31:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:38Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "startedAt": "2026-11-28T18:31:38Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536/job/141075537745"
+    },
+    {
+      "completedAt": "2026-11-28T18:31:49Z",
+      "conclusion": "success",
+      "databaseId": 141075537805,
+      "name": "Windows managed build, test and secret scan",
+      "startedAt": "2026-11-28T18:30:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-28T18:30:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-28T18:30:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:57Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-11-28T18:30:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:57Z",
+          "conclusion": "success",
+          "name": "Check Python availability",
+          "number": 3,
+          "startedAt": "2026-11-28T18:30:57Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:59Z",
+          "conclusion": "success",
+          "name": "Reject private key material",
+          "number": 4,
+          "startedAt": "2026-11-28T18:30:57Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:30:59Z",
+          "conclusion": "success",
+          "name": "Secret scanner controls",
+          "number": 5,
+          "startedAt": "2026-11-28T18:30:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:01Z",
+          "conclusion": "success",
+          "name": "Set up .NET",
+          "number": 6,
+          "startedAt": "2026-11-28T18:30:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:27Z",
+          "conclusion": "success",
+          "name": "Build (Release)",
+          "number": 7,
+          "startedAt": "2026-11-28T18:31:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:46Z",
+          "conclusion": "success",
+          "name": "Test (Release)",
+          "number": 8,
+          "startedAt": "2026-11-28T18:31:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:46Z",
+          "conclusion": "success",
+          "name": "Validate artifact security (scan for private keys in evidence directories)",
+          "number": 9,
+          "startedAt": "2026-11-28T18:31:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:46Z",
+          "conclusion": "success",
+          "name": "Post Set up .NET",
+          "number": 17,
+          "startedAt": "2026-11-28T18:31:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:47Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 18,
+          "startedAt": "2026-11-28T18:31:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-28T18:31:48Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "startedAt": "2026-11-28T18:31:47Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536/job/141075537805"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/jenolaszlo-sketch/bolt-sharp/actions/runs/46176255536"
+}

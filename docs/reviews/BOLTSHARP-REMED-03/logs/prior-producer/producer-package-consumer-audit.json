@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "boltsharp-consumer-remed-01-evidence/replay/audit_consumer_artifacts.py",
+    "boltsharp-consumer-remed-01-evidence/packages/BoltSharp.1.0.0-preview.3.nupkg"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T10:05:39.435647+00:00",
+  "seconds": 0.279,
+  "exitCode": 0
+}

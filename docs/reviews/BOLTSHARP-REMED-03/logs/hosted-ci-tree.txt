@@ -1,0 +1,6 @@
+Hosted CI 46176255536, pull_request PR #2
+PR head: a8681614d5ca3b8311ddc73cc9503d6c3ff9aa14
+PR base: 2d7396e3aafbdb3a89a44bf90872841cf3c1318c
+GitHub test merge commit: 67465d4a0c42cb899d60fb7aadb25c0179344d4e
+GitHub test merge tree: 561b66de151db54d0200aec12a8fad11e09092e0
+The test merge tree matches the candidate tree byte for byte.

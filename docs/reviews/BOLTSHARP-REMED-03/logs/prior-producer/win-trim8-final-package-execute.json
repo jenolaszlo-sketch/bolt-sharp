@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "D:/temp/boltsharp-consumer-remed-01/win-trim8-final/package/publish/BoltSharp.AotConsumerPackage.exe"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo\\boltsharp-consumer-remed-01",
+  "environmentOverrides": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+    "DOTNET_NOLOGO": "1",
+    "DOTNET_CLI_HOME": "D:/temp/boltsharp-consumer-remed-01/win-trim8-final/home",
+    "NUGET_PACKAGES": "D:/temp/boltsharp-consumer-remed-01/win-trim8-final/cache",
+    "NUGET_HTTP_CACHE_PATH": "D:/temp/boltsharp-consumer-remed-01/win-trim8-final/http",
+    "MSBUILDDISABLENODEREUSE": "1",
+    "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+    "TEMP": "D:/temp/boltsharp-consumer-remed-01/win-trim8-final/temp",
+    "TMP": "D:/temp/boltsharp-consumer-remed-01/win-trim8-final/temp"
+  },
+  "deadlineSeconds": 90,
+  "startedUtc": "2026-11-28T09:57:41.631934+00:00",
+  "seconds": 1.462,
+  "exitCode": 0
+}

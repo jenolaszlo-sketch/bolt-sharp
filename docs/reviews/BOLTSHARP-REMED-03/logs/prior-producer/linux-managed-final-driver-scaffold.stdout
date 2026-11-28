@@ -1,0 +1,154 @@
+  Determining projects to restore...
+  Restored /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/BoltSharp.DriverIntegrationTests.csproj (in 3.41 sec).
+  1 of 2 projects are up-to-date for restore.
+  BoltSharp -> /mnt/d/temp/boltsharp-consumer-remed-01/linux-managed-final/build/bin/BoltSharp/release/BoltSharp.dll
+  BoltSharp.DriverIntegrationTests -> /mnt/d/temp/boltsharp-consumer-remed-01/linux-managed-final/build/bin/BoltSharp.DriverIntegrationTests/release/BoltSharp.DriverIntegrationTests.dll
+Test run for /mnt/d/temp/boltsharp-consumer-remed-01/linux-managed-final/build/bin/BoltSharp.DriverIntegrationTests/release/BoltSharp.DriverIntegrationTests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.16]   Discovering: BoltSharp.DriverIntegrationTests
+[xUnit.net 00:00:00.29]   Discovered:  BoltSharp.DriverIntegrationTests
+[xUnit.net 00:00:00.30]   Starting:    BoltSharp.DriverIntegrationTests
+[xUnit.net 00:00:00.35]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D02_Bolt_protocol_revision_is_negotiated [SKIP]
+[xUnit.net 00:00:00.35]       Requires B3 message/session engine and B5-compatible network transport (no protocol revision negotiated yet).
+[xUnit.net 00:00:00.37]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D10_TLS_and_authentication_failure_paths [SKIP]
+[xUnit.net 00:00:00.37]       Requires B3 message/session engine and B5-compatible network transport.
+[xUnit.net 00:00:00.37]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D06_Typed_nodes_and_relationships_are_decoded [SKIP]
+[xUnit.net 00:00:00.37]       Requires B3 message/session engine and B5-compatible network transport.
+[xUnit.net 00:00:00.37]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D01_Driver_establishes_a_real_connection [SKIP]
+[xUnit.net 00:00:00.37]       Requires B3 message/session engine and B5-compatible network transport.
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D02_Bolt_protocol_revision_is_negotiated [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.Scaffold_Driver_Package_Version_Is_Pinned_To_6_4_0 [10 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "") [10 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D10_TLS_and_authentication_failure_paths [1 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D06_Typed_nodes_and_relationships_are_decoded [1 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D01_Driver_establishes_a_real_connection [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "neo4j+s://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "https://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "neo4j://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "wss://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "ws://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "http://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "bolt://user:secret@host") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "neo4j+ssc://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "bolt://host#fragment") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "not a uri") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "bolt://host/path") [< 1 ms]
+[xUnit.net 00:00:00.43]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D08_RESET_and_failure_recovery_behave_correctly [SKIP]
+[xUnit.net 00:00:00.43]       Requires B3 message/session engine and B5-compatible network transport.
+[xUnit.net 00:00:00.43]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D07_Unsupported_request_fails_correctly [SKIP]
+[xUnit.net 00:00:00.43]       Requires B3 message/session engine and B5-compatible network transport.
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "bolt://") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Rejects_Routing_Unsupported_Or_Malformed(value: "bolt://host?x=1") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.Scaffold_Constructor_Rejects_Routing_Uri_From_Environment [2 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D08_RESET_and_failure_recovery_behave_correctly [1 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D07_Unsupported_request_fails_correctly [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Accepts_Direct_Bolt_Schemes(value: "bolt://localhost:7687/") [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Accepts_Direct_Bolt_Schemes(value: "bolt://localhost") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Accepts_Direct_Bolt_Schemes(value: "bolt://127.0.0.1:7687") [< 1 ms]
+[xUnit.net 00:00:00.43]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D04_Read_only_RUN_is_accepted [SKIP]
+[xUnit.net 00:00:00.43]       Requires B3 message/session engine and B5-compatible network transport.
+[xUnit.net 00:00:00.43]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D03_HELLO_and_LOGON_succeed [SKIP]
+[xUnit.net 00:00:00.43]       Requires B3 message/session engine and B5-compatible network transport.
+[xUnit.net 00:00:00.43]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D09_Connection_closes_cleanly [SKIP]
+[xUnit.net 00:00:00.43]       Requires B3 message/session engine and B5-compatible network transport.
+[xUnit.net 00:00:00.43]     BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D05_PULL_returns_records [SKIP]
+[xUnit.net 00:00:00.43]       Requires B3 message/session engine and B5-compatible network transport.
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Accepts_Direct_Bolt_Schemes(value: "bolt+s://db.example.com:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverUriValidationTests.ValidateUri_Accepts_Direct_Bolt_Schemes(value: "bolt+ssc://127.0.0.1:7687") [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.Scaffold_Default_Endpoint_Is_Direct_Loopback [2 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D04_Read_only_RUN_is_accepted [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.Scaffold_Every_D_Scenario_Declares_A_Gate_Reason [< 1 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D03_HELLO_and_LOGON_succeed [1 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D09_Connection_closes_cleanly [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.Scaffold_Rejects_Routing_Scheme_For_A_Direct_Server [< 1 ms]
+  Skipped BoltSharp.DriverIntegrationTests.DriverInteropScaffoldTests.D05_PULL_returns_records [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.HandshakeTraceProbeTests.T01_T04_OfficialDriver_LegacyNegotiation_Is_Observed [715 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.HandshakeTraceProbeTests.T01_T04_OfficialDriver_ManifestNegotiation_Is_Observed [536 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_08_LocalShutdown_WithSocketClosure_IsCancelled [21 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_09_Classifier_UsesLifecycleContextToDistinguishLocalTeardown [1 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_01_GenuineZeroByteEof_FirstRead_IsCleanEof [7 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_04_InjectedClosureCode_FirstRead_WithoutLocalShutdown_IsErrorNotCleanEof(code: Disconnecting) [7 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_04_InjectedClosureCode_FirstRead_WithoutLocalShutdown_IsErrorNotCleanEof(code: ConnectionAborted) [2 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_04_InjectedClosureCode_FirstRead_WithoutLocalShutdown_IsErrorNotCleanEof(code: NotConnected) [2 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_04_InjectedClosureCode_FirstRead_WithoutLocalShutdown_IsErrorNotCleanEof(code: ConnectionReset) [2 ms]
+[xUnit.net 00:00:02.05]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:02.05]       String:    "Network is down"
+[xUnit.net 00:00:02.05]       Not found: "dead network"
+[xUnit.net 00:00:02.05]       Stack Trace:
+[xUnit.net 00:00:02.05]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(338,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError()
+[xUnit.net 00:00:02.05]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(338,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError()
+[xUnit.net 00:00:02.05]         --- End of stack trace from previous location ---
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_04_InjectedClosureCode_FirstRead_WithoutLocalShutdown_IsErrorNotCleanEof(code: Shutdown) [2 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_04_InjectedClosureCode_FirstRead_WithoutLocalShutdown_IsErrorNotCleanEof(code: OperationAborted) [3 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_05_InjectedReset_AdditionalRead_IsErrorNotCleanEof [107 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_07_UnexpectedWrappedNetworkFault_RemainsError [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_10_ListenerDisposal_DuringObservation_DoesNotThrowAndIsNotCleanEof [19 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_03_IncompleteFrameEof_IsTruncatedNotCleanEof [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_02_GenuineZeroByteEof_AdditionalRead_IsCleanEof [106 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerClassificationR3RegressionTests.R3_06_UnexpectedIoException_RemainsError [5 ms]
+  Failed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError [15 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Network is down"
+Not found: "dead network"
+  Stack Trace:
+     at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 338
+   at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ShutdownCompetingWithInjectedTransportFailure_RetainsError() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 338
+--- End of stack trace from previous location ---
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.GenuineCleanEof_DuringFramedRead_RemainsCleanEof [6 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedWrappedSocketFault_DuringAdditionalFramedRead_IsError [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ObjectDisposed_DuringFramedRead_IsLocalClosureNotErrorOrCleanEof [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.GenuinelyTruncatedFrame_RemainsTruncatedNotCleanEof [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ExplicitLocalClose_DuringFramedRead_IsNotError [7 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.AcquisitionClassification_DistinguishesExpectedClosureFromUnexpectedFault [< 1 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ExpectedDisposalDuringShutdown_DuringFramedRead_IsNotError [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringFramedRead_IsError [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedWrappedSocketFault_DuringNegotiation_IsError [6 ms]
+[xUnit.net 00:00:02.10]       Assert.Contains() Failure: Sub-string not found
+[xUnit.net 00:00:02.10]       String:    "Network is down"
+[xUnit.net 00:00:02.10]       Not found: "dead network"
+[xUnit.net 00:00:02.10]       Stack Trace:
+[xUnit.net 00:00:02.10]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(111,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt()
+[xUnit.net 00:00:02.10]         /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs(116,0): at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt()
+[xUnit.net 00:00:02.10]         --- End of stack trace from previous location ---
+  Failed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt [6 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "Network is down"
+Not found: "dead network"
+  Stack Trace:
+     at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 111
+   at BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedSocketFault_DuringNegotiation_IsError_AndCleanupRetainsIt() in /mnt/d/temp/boltsharp-consumer-remed-01/linux-final/tests/BoltSharp.DriverIntegrationTests/HandshakeTrace/ListenerFaultClassificationRegressionTests.cs:line 116
+--- End of stack trace from previous location ---
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.UnexpectedWrappedSocketFault_DuringFramedRead_IsError [6 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerFaultClassificationRegressionTests.ExpectedPeerReset_DuringFramedRead_IsErrorNotCleanEof [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_02_EndpointCapture_WithClosedSocket_IsUnknown_NotNre [3 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_05_RepeatedDisposal_IsClean [3 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_08_AfterDisposal_PortIsClosed_AndNoPendingTasks [6 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_03_DisposalDuringActiveConnection_IsClean [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_07_ShutdownWithPendingRead_IsClean [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_10_Handler_WithAlreadyClosedClient_DoesNotFault [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_01_ClientClosesBeforeListenerDisposal_ShutdownIsClean [7 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_04_CancellationConcurrentWithClientClosure_IsClean [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_09_AcceptDisposeRace_Repeated_NoUnhandledFailure [111 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.ListenerShutdownRegressionTests.R1_06_ClientAbort_DuringShutdown_IsClean [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.HandshakeTimeout_DuringNegotiation_ClosesPendingConnection [307 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.FragmentedHandshakeInput_Is_Negotiated_Identically [167 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.Cancellation_DuringNegotiation_Closes_PendingConnection [110 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.MalformedManifestSelection_ReservedByteSet_Is_FormatError [10 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.MalformedManifestSelection_UnofferedVersion_Is_Rejected [10 ms]
+[xUnit.net 00:00:02.99]   Finished:    BoltSharp.DriverIntegrationTests
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.Listener_Binds_Only_To_Loopback_And_Uses_An_Ephemeral_Port [4 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.InvalidBoltIdentification_Is_Rejected_Without_A_Response [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.UnsupportedVersion_Is_Rejected_With_Zero_And_Closed [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.MalformedManifestSelection_CapabilitySuperset_Is_Rejected [5 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.Listener_Shutdown_With_PendingConnection_Is_Deterministic [59 ms]
+  Passed BoltSharp.DriverIntegrationTests.HandshakeTrace.LoopbackHandshakeListenerTests.ClientDisconnect_DuringHandshake_Is_Truncated [5 ms]
+
+Total tests: 85
+     Passed: 73
+     Failed: 2
+    Skipped: 10
+ Total time: 4.1688 Seconds
+Results File: /mnt/c/Users/Laszlos/source/repos/Solo/boltsharp-consumer-remed-01-evidence/raw/test-results/linux-managed-final-driver-scaffold.trx

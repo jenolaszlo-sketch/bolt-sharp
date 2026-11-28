@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "curl.exe",
+    "-fsSL",
+    "https://api.nuget.org/v3-flatcontainer/boltsharp/index.json"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T09:27:49.884173+00:00",
+  "seconds": 0.46,
+  "exitCode": 0
+}

@@ -1,0 +1,13 @@
+dotnet run --project BaselineRepro.csproj -c Release (Windows x64)
+BoltSharp 1.0.0-preview.2 nupkg SHA-256 375b0488fa43c348585401da94ec1ad571617f0304ddd2f172000f08981535ba
+BOLT-01 provider=invalid, driver=DatabaseException, code=Neo.DatabaseError.General.UnknownError, gql=50N00, retryable=False
+BOLT-01 same official-driver session completed a follow-up query
+BOLT-01 provider=read-only, driver=DatabaseException, code=Neo.DatabaseError.General.UnknownError, gql=50N00, retryable=False
+BOLT-01 same official-driver session completed a follow-up query
+BOLT-02 RESET no wire response at the 250 ms observation deadline while ReadRow was held
+BOLT-02 provider release publishes its result before queued RESET succeeds
+BOLT-02 RESET after release: provider_dispose_count=1, active=0
+BOLT-02 peer closure leaves server admission and provider cursor active while ReadRow is held
+BOLT-02 disconnect after release: provider_dispose_count=1, active=0
+BOLT-02 shutdown=Incomplete, active=1, provider_dispose_count=0
+BOLT-02 shutdown after release: provider_dispose_count=1, active=0

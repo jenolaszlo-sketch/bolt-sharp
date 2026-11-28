@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>BoltSharp</id>
+    <version>1.0.0-preview.2</version>
+    <authors>BoltSharp Contributors</authors>
+    <license type="expression">Apache-2.0</license>
+    <licenseUrl>https://licenses.nuget.org/Apache-2.0</licenseUrl>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/jenolaszlo-sketch/bolt-sharp</projectUrl>
+    <description>An independent .NET implementation of the Bolt 5.8 / PackStream 1.0 wire protocol for building compatible server endpoints.</description>
+    <releaseNotes>1.0.0-preview.2: declares IsAotCompatible; preserves diagnostic payloads under trimming (DynamicDependency + scoped IL2026 suppression); ships SDK-style packaging with embedded symbols; adds permanent Windows and Linux managed regression plus .NET 8/.NET 10 Native AOT (harness and package-based consumer) CI verification. See README for supported scope and limitations.</releaseNotes>
+    <copyright>Copyright (c) 2024 BoltSharp Contributors</copyright>
+    <tags>bolt packstream neo4j protocol database graph</tags>
+    <repository type="git" url="https://github.com/jenolaszlo-sketch/bolt-sharp" commit="2d7396e3aafbdb3a89a44bf90872841cf3c1318c" />
+    <dependencies>
+      <group targetFramework="net8.0" />
+    </dependencies>
+  </metadata>
+</package>

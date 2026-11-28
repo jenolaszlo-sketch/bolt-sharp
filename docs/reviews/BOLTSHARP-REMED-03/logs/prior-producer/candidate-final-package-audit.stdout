@@ -1,0 +1,18 @@
+{
+  "package": "BoltSharp.1.0.0-preview.3.nupkg",
+  "size": 217163,
+  "sha256": "0acf94048f015312424fb59e8c533769aa3c81f232051de726613e0d6edaecd5",
+  "sourceCommit": "a8681614d5ca3b8311ddc73cc9503d6c3ff9aa14",
+  "framework": "net8.0",
+  "runtimeDependencies": [],
+  "archiveMembers": {
+    "BoltSharp.nuspec": "08dfb50934d0fc2e40d1aedd62177522e8edfdcf5c7ca5acd04dda55ab58119b",
+    "LICENSE": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+    "README.md": "108f800dac1e0ccf544a8802bbe9f27e29b293521731d89b39d0c6d820c1bf7b",
+    "[Content_Types].xml": "cff0794468a67cc205de79ce4d16387be04ad54aebadafc777fab0765bd64a38",
+    "_rels/.rels": "8de40dd8d13422a54db6647d77a31f758fc64cad44cd83d17aee7d02c7873c8d",
+    "lib/net8.0/BoltSharp.dll": "449a7dd96b33249d5f7447d239fcdb8045c38f9ef683dfa87ce8b8addca4e34e",
+    "package/services/metadata/core-properties/nuget.psmdcp": "40e57b88fbe8653c626e0c6b0967dddd5538ad0de3da0a77f530fbcef02a81d1"
+  },
+  "resolvedAssemblies": {}
+}

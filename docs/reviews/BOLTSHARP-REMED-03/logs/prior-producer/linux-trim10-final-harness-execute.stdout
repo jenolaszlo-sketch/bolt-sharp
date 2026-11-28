@@ -1,0 +1,15 @@
+=== BoltSharp Native AOT Harness ===
+Runtime: 10.0.14
+OS: Unix 6.6.114.1
+
+[PackStream Encoding/Decoding] PASS
+[Bolt Version Negotiation] PASS
+[Message Codec (Encode/Decode)] PASS
+[Invalid Input Handling] PASS
+[Server Startup/Shutdown (Plaintext)] PASS
+[Server Startup/Shutdown (TLS)] PASS
+[Server Cancellation] PASS
+[Public API Surface] PASS
+[Diagnostic Event Delivery] PASS
+
+=== Harness Complete: Exit Code 0 ===

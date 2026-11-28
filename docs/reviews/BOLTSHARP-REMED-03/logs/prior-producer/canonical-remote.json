@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "-C",
+    "D:/projects/bolt-sharp",
+    "ls-remote",
+    "--heads",
+    "--tags",
+    "origin",
+    "refs/heads/main",
+    "refs/tags/*"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T09:27:51.371391+00:00",
+  "seconds": 1.687,
+  "exitCode": 0
+}

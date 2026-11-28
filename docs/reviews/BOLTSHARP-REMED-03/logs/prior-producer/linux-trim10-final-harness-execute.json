@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "wsl.exe",
+    "--distribution",
+    "Ubuntu",
+    "--cd",
+    "/mnt/d/temp/boltsharp-consumer-remed-01/linux-final",
+    "--exec",
+    "/usr/bin/env",
+    "DOTNET_CLI_TELEMETRY_OPTOUT=1",
+    "DOTNET_GENERATE_ASPNET_CERTIFICATE=false",
+    "DOTNET_NOLOGO=1",
+    "DOTNET_CLI_HOME=/mnt/d/temp/boltsharp-consumer-remed-01/linux-trim10-final/home",
+    "NUGET_PACKAGES=/mnt/d/temp/boltsharp-consumer-remed-01/linux-trim10-final/cache",
+    "NUGET_HTTP_CACHE_PATH=/mnt/d/temp/boltsharp-consumer-remed-01/linux-trim10-final/http",
+    "MSBUILDDISABLENODEREUSE=1",
+    "DOTNET_CLI_USE_MSBUILD_SERVER=0",
+    "TMPDIR=/mnt/d/temp/boltsharp-consumer-remed-01/linux-trim10-final/temp",
+    "/mnt/d/temp/boltsharp-consumer-remed-01/linux-trim10-final/harness/publish/BoltSharp.AotHarness"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 90,
+  "startedUtc": "2026-11-28T10:02:42.093461+00:00",
+  "seconds": 0.761,
+  "exitCode": 0
+}
