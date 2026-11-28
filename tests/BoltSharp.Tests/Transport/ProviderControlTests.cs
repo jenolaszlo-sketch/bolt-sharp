@@ -552,8 +552,17 @@ public sealed class ProviderControlTests
                     }
                 });
                 gate.Entered.TrySetResult();
-                gate.Release.Task.WaitAsync(gate.FinishOnCancellation ? token : CancellationToken.None)
-                    .GetAwaiter().GetResult();
+                if (gate.FinishOnCancellation)
+                {
+                    // Use the observing callback as the sole cancellation wake-up. A second
+                    // token registration can run first and let this one be unregistered.
+                    Task.WhenAny(gate.Release.Task, gate.Cancelled.Task).GetAwaiter().GetResult();
+                    token.ThrowIfCancellationRequested();
+                }
+                else
+                {
+                    gate.Release.Task.GetAwaiter().GetResult();
+                }
                 if (gate.ThrowFromRead)
                 {
                     throw new InvalidOperationException("private read error");

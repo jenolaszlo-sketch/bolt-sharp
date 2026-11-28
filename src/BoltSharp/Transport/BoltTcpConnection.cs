@@ -42,6 +42,7 @@ internal static class BoltTcpConnection
         var outcome = "closed";
         BoltConnectionSession? session = null;
         SslStream? secureStream = null;
+        var transportClosed = false;
 
         try
         {
@@ -134,6 +135,7 @@ internal static class BoltTcpConnection
                     connectionId,
                     client,
                     options.Tls is null ? plaintextClose : null,
+                    CloseTransport,
                     shutdownCancellationToken)
                 .ConfigureAwait(false);
             if (terminal is { } disposition)
@@ -191,16 +193,6 @@ internal static class BoltTcpConnection
         }
         finally
         {
-            try
-            {
-                client.Dispose();
-                secureStream?.Dispose();
-            }
-            catch (Exception)
-            {
-                // Socket/TLS disposal can race a force-close.
-            }
-
             if (session is not null)
             {
                 // The message loop has joined its worker and callbacks. A cursor's disposal can
@@ -226,6 +218,40 @@ internal static class BoltTcpConnection
                 failed ? BoltTransportEventKind.ConnectionFailed : BoltTransportEventKind.ConnectionCompleted,
                 connectionId,
                 outcome);
+
+            // Preserve the accepted diagnostic-before-close ordering when no provider owns work.
+            // The message loop can close earlier when it still has to join a provider.
+            CloseTransport();
+        }
+
+        void CloseTransport()
+        {
+            if (transportClosed)
+            {
+                return;
+            }
+
+            transportClosed = true;
+            try
+            {
+                try
+                {
+                    client.Dispose();
+                }
+                finally
+                {
+                    secureStream?.Dispose();
+                }
+            }
+            catch (Exception)
+            {
+                // Socket/TLS disposal can race a force-close.
+            }
+
+            if (session is not null)
+            {
+                diagnostics.Report(BoltTransportEventKind.TransportClosed, connectionId, null);
+            }
         }
     }
 
@@ -237,6 +263,7 @@ internal static class BoltTcpConnection
         string connectionId,
         TcpClient client,
         BoltPlaintextTerminalClose? plaintextClose,
+        Action closeTransport,
         CancellationToken shutdownCancellationToken)
     {
         var codec = new BoltMessageCodec();
@@ -349,18 +376,19 @@ internal static class BoltTcpConnection
         finally
         {
             dispatch?.RequestCancellation();
+            if (dispatch is not null || session.HasActiveOperation)
+            {
+                // Close the socket independently of an invocation or cursor that still owns
+                // backend resources. Otherwise publish the terminal outcome before socket EOF.
+                closeTransport();
+            }
+
             try
             {
-                client.Dispose();
                 await readAhead.StopAsync().ConfigureAwait(false);
-                if (stream is SslStream ssl)
-                {
-                    ssl.Dispose();
-                }
             }
             finally
             {
-                diagnostics.Report(BoltTransportEventKind.TransportClosed, connectionId, null);
                 if (dispatch is not null)
                 {
                     // A wait timeout is a wire outcome. Observe the actual invocation and any
