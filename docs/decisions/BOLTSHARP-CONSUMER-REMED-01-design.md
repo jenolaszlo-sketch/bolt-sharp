@@ -124,7 +124,20 @@ operation even after these summaries. [Bolt RESET and GOODBYE](https://neo4j.com
   failed attempt and has its own sanitized diagnostic. The connection fails closed. Provider
   close guards remain responsible for native ownership that the provider could not release or
   report through that call.
-- `TransportClosed` distinguishes socket closure from `ConnectionCompleted` or
+- For negotiated sessions, `TransportClosed` distinguishes socket closure from `ConnectionCompleted` or
   `ConnectionFailed`. Connection completion is accounted after the tracked dispatch and
   cleanup have returned. `ProviderLifecycleFailed` reports cancellation or operation-dispose
   exceptions without exposing diagnostics supplied by provider code.
+
+## Concurrency campaign deadlines
+
+The transport campaign gates the provider at Prepare, ReadRow, the cancellation callback, or
+Dispose and waits for explicit entry before sending control messages. It holds the release gate
+until after assertions on the wire response, cursor disposal and registered connections. A
+per-read and per-write five-second test timeout and five-second barrier watchdog keep a
+regression from hanging the test runner. The failure scenarios use 150 ms for the server RESET
+recovery budget and 200 ms for the bounded repeated-stop scenario. Cooperative and normal
+completion races use a two-second recovery budget. Timing checks use the wire and the still-held
+gate as evidence of responsiveness. The broader watchdog allows test-host scheduling variance.
+The completion race is repeated 16 times, with response order and successful subsequent work
+asserted in every attempt.

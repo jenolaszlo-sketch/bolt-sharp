@@ -11,7 +11,8 @@ namespace BoltSharp.Tests.Transport;
 
 public sealed class ProviderControlTests
 {
-    private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(5);
+    private const int IoTimeout = 5_000;
+    private static readonly TimeSpan Deadline = TimeSpan.FromMilliseconds(IoTimeout);
     private const string Stall = "STALL";
 
     [Theory]
@@ -23,7 +24,7 @@ public sealed class ProviderControlTests
         var gate = new Gate { OptionalCancellation = optionalCancellation, ThrowFromRead = lateFailure };
         var provider = new Provider(gate);
         await using var server = await StartAsync(provider, resetMilliseconds: 150);
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         client.SendRequest(new PullRequest(1, null));
         try
         {
@@ -33,7 +34,7 @@ public sealed class ProviderControlTests
             AssertInterrupted(client.ReadResponse());
             Assert.IsType<IgnoredResponse>(client.ReadResponse());
             AssertFailure(client.ReadResponse(), "2DN03", "Neo.DatabaseError.Transaction.TransactionTerminationFailed");
-            Assert.Equal("closed", client.WaitForClose(5_000));
+            Assert.Equal("closed", client.WaitForClose(IoTimeout));
             if (optionalCancellation)
             {
                 await gate.Cancelled.Task.WaitAsync(Deadline);
@@ -56,7 +57,7 @@ public sealed class ProviderControlTests
         var gate = new Gate { OptionalCancellation = true, FinishOnCancellation = true };
         var provider = new Provider(gate);
         await using var server = await StartAsync(provider);
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         client.SendRequest(discard ? new DiscardRequest(1, null) : new PullRequest(1, null));
         try
         {
@@ -94,7 +95,7 @@ public sealed class ProviderControlTests
             OperationProviderFactory = () => new Provider(gate),
             ResetRecoveryTimeout = TimeSpan.FromSeconds(2),
         });
-        using var client = TestBoltClient.ConnectTls(server.BoundEndPoint!, certificate);
+        using var client = TestBoltClient.ConnectTls(server.BoundEndPoint!, certificate, ioTimeout: IoTimeout);
         client.Handshake(new BoltProtocolVersion(5, 8));
         client.SendRequest(SessionHarness.Hello());
         Assert.IsType<SuccessResponse>(client.ReadResponse());
@@ -125,7 +126,7 @@ public sealed class ProviderControlTests
         var gate = new Gate { OptionalCancellation = true };
         var provider = new Provider(gate);
         await using var server = await StartAsync(provider);
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         client.SendRequest(new PullRequest(1, null));
         try
         {
@@ -135,7 +136,7 @@ public sealed class ProviderControlTests
             var pipeline = Enumerable.Repeat(frame, BoltSessionOptions.Default.MaxBatchSize + 1)
                 .SelectMany(bytes => bytes).ToArray();
             client.SendRaw(pipeline);
-            Assert.Equal("closed", client.WaitForClose(5_000));
+            Assert.Equal("closed", client.WaitForClose(IoTimeout));
             await gate.Cancelled.Task.WaitAsync(Deadline);
             AssertHeld(server, gate);
             Assert.Equal(1, provider.Prepares);
@@ -154,7 +155,7 @@ public sealed class ProviderControlTests
         var gate = new Gate();
         var provider = new Provider(gate) { StallPrepare = true };
         await using var server = await StartAsync(provider);
-        using var client = TransportTestSupport.ConnectAndAuthorize(server);
+        using var client = Connect(server);
         client.SendRequest(SessionHarness.Run(Stall));
         try
         {
@@ -182,7 +183,7 @@ public sealed class ProviderControlTests
     {
         var gate = new Gate { StallDispose = true };
         await using var server = await StartAsync(new Provider(gate), resetMilliseconds: 150);
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         try
         {
             client.SendRequest(goodbye ? new GoodbyeRequest() : new ResetRequest());
@@ -191,7 +192,7 @@ public sealed class ProviderControlTests
             {
                 AssertFailure(client.ReadResponse(), "2DN03", "Neo.DatabaseError.Transaction.TransactionTerminationFailed");
             }
-            Assert.Equal("closed", client.WaitForClose(5_000));
+            Assert.Equal("closed", client.WaitForClose(IoTimeout));
             Assert.Equal(1, gate.Disposals);
             Assert.Equal(1, server.Diagnostics.ConnectionsActive);
         }
@@ -221,7 +222,7 @@ public sealed class ProviderControlTests
                 lifecycleFailure.TrySetResult(e.Detail!);
             }
         };
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         client.SendRequest(new PullRequest(1, null));
         try
         {
@@ -229,7 +230,7 @@ public sealed class ProviderControlTests
             client.SendRequest(new ResetRequest());
             AssertInterrupted(client.ReadResponse());
             Assert.IsType<FailureResponse>(client.ReadResponse());
-            Assert.Equal("closed", client.WaitForClose(5_000));
+            Assert.Equal("closed", client.WaitForClose(IoTimeout));
         }
         finally
         {
@@ -255,7 +256,7 @@ public sealed class ProviderControlTests
                 closed.TrySetResult();
             }
         };
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         client.SendRequest(new PullRequest(1, null));
         try
         {
@@ -285,7 +286,7 @@ public sealed class ProviderControlTests
     {
         var gate = new Gate { OptionalCancellation = true, FinishOnCancellation = true, StallCallback = true };
         await using var server = await StartAsync(new Provider(gate), resetMilliseconds: 150);
-        using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+        using var client = Connect(server, Stall);
         client.SendRequest(new PullRequest(1, null));
         try
         {
@@ -294,7 +295,7 @@ public sealed class ProviderControlTests
             await gate.Cancelled.Task.WaitAsync(Deadline);
             AssertInterrupted(client.ReadResponse());
             AssertFailure(client.ReadResponse(), "2DN03", "Neo.DatabaseError.Transaction.TransactionTerminationFailed");
-            Assert.Equal("closed", client.WaitForClose(5_000));
+            Assert.Equal("closed", client.WaitForClose(IoTimeout));
             AssertHeld(server, gate);
         }
         finally
@@ -312,7 +313,7 @@ public sealed class ProviderControlTests
         {
             var gate = new Gate();
             await using var server = await StartAsync(new Provider(gate));
-            using var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+            using var client = Connect(server, Stall);
             client.SendRequest(new PullRequest(1, null));
             try
             {
@@ -364,13 +365,13 @@ public sealed class ProviderControlTests
         {
             foreach (var gate in gates.Take(limit - 1))
             {
-                var client = TransportTestSupport.ConnectAndAuthorize(server, Stall);
+                var client = Connect(server, Stall);
                 clients.Add(client);
                 client.SendRequest(new PullRequest(1, null));
                 await gate.Entered.Task.WaitAsync(Deadline);
             }
 
-            var independent = TransportTestSupport.ConnectAndAuthorize(server);
+            var independent = Connect(server);
             clients.Add(independent);
             AssertScalar(independent);
             independent.SendRequest(SessionHarness.Run(Stall));
@@ -386,13 +387,13 @@ public sealed class ProviderControlTests
             {
                 AssertInterrupted(client.ReadResponse());
                 Assert.IsType<FailureResponse>(client.ReadResponse());
-                Assert.Equal("closed", client.WaitForClose(5_000));
+                Assert.Equal("closed", client.WaitForClose(IoTimeout));
             }
 
             for (var i = 0; i < 2 * limit; i++)
             {
-                using var rejected = TestBoltClient.Connect(server.BoundEndPoint!);
-                Assert.Equal("closed", rejected.WaitForClose(5_000));
+                using var rejected = TestBoltClient.Connect(server.BoundEndPoint!, IoTimeout);
+                Assert.Equal("closed", rejected.WaitForClose(IoTimeout));
             }
 
             Assert.Equal(limit, server.Diagnostics.ConnectionsActive);
@@ -415,9 +416,12 @@ public sealed class ProviderControlTests
 
         Assert.True(TransportTestSupport.WaitUntil(() => server.Diagnostics.ConnectionsActive == 0, Deadline));
         Assert.All(gates, gate => Assert.Equal(1, gate.Disposals));
-        using var recoveredCapacity = TransportTestSupport.ConnectAndAuthorize(server);
+        using var recoveredCapacity = Connect(server);
         AssertScalar(recoveredCapacity);
     }
+
+    private static TestBoltClient Connect(BoltTcpServer server, string? query = null) =>
+        TransportTestSupport.ConnectAndAuthorize(server, query, IoTimeout);
 
     private static Task<BoltTcpServer> StartAsync(
         Provider provider, int resetMilliseconds = 2000, int shutdownMilliseconds = 1000) =>

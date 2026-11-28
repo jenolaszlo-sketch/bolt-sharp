@@ -197,9 +197,10 @@ internal static class TransportTestSupport
     /// credentials, optionally RUNs a query, and returns the ready client. Throws with a clear
     /// marker if any step does not return SUCCESS (this helper is not an assertion framework).
     /// </summary>
-    public static TestBoltClient ConnectAndAuthorize(BoltTcpServer server, string? runQuery = null)
+    public static TestBoltClient ConnectAndAuthorize(
+        BoltTcpServer server, string? runQuery = null, int ioTimeout = Timeout.Infinite)
     {
-        var client = TestBoltClient.Connect(server.BoundEndPoint!);
+        var client = TestBoltClient.Connect(server.BoundEndPoint!, ioTimeout);
         try
         {
             client.Handshake(new BoltProtocolVersion(5, 8));
@@ -261,11 +262,16 @@ internal sealed class TestBoltClient : IDisposable
 
     public BoltProtocolVersion? NegotiatedVersion { get; private set; }
 
-    public static TestBoltClient Connect(IPEndPoint endpoint)
+    public static TestBoltClient Connect(IPEndPoint endpoint, int ioTimeout = Timeout.Infinite)
     {
         var client = new TestBoltClient();
         client._tcp.Connect(endpoint.Address, endpoint.Port);
         client._raw = client._tcp.GetStream();
+        if (ioTimeout != Timeout.Infinite)
+        {
+            client._raw.ReadTimeout = ioTimeout;
+            client._raw.WriteTimeout = ioTimeout;
+        }
         client._protocol = client._raw;
         return client;
     }
@@ -277,9 +283,10 @@ internal sealed class TestBoltClient : IDisposable
     public static TestBoltClient ConnectTls(
         IPEndPoint endpoint,
         X509Certificate2 expectedServerCertificate,
-        string targetHost = "localhost")
+        string targetHost = "localhost",
+        int ioTimeout = Timeout.Infinite)
     {
-        var client = Connect(endpoint);
+        var client = Connect(endpoint, ioTimeout);
         var sslStream = new SslStream(client._raw, leaveInnerStreamOpen: false);
         sslStream.AuthenticateAsClient(new SslClientAuthenticationOptions
         {
