@@ -44,6 +44,12 @@ public enum BoltTransportEventKind
 
     /// <summary>A request message was processed to completion (responses written).</summary>
     MessageProcessed,
+
+    /// <summary>The transport closed. A provider invocation or cleanup may still be active.</summary>
+    TransportClosed,
+
+    /// <summary>A provider cancellation callback or cleanup attempt threw.</summary>
+    ProviderLifecycleFailed,
 }
 
 /// <summary>An immutable diagnostic event. It carries only transport metadata — never

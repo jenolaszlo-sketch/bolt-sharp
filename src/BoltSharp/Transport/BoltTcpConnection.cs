@@ -13,13 +13,11 @@ namespace BoltSharp.Transport;
 
 /// <summary>
 /// The per-connection pipeline: TLS authentication (when configured), the B2 Bolt handshake,
-/// then a sequential loop of one complete message at a time through the B3-B session's
-/// payload-processing entry point, with B3-A encoded responses written back through B2 framing.
+/// then a single-owner Bolt session and response writer with bounded message lookahead.
 /// <para>
-/// <b>Single ownership.</b> One connection runs one pipeline task; B3-B session calls are
-/// strictly sequential within it (the accepted single-owner contract). The handshake reader
-/// consumes exactly the handshake bytes, so client bytes pipelined beyond the handshake remain
-/// in the stream for the framing reader.
+/// <b>Single ownership.</b> A provider invocation runs outside the transport loop. The transport
+/// may detect control messages while it waits, but only the invocation can access the session
+/// until it returns. The pipeline remains under listener ownership until provider cleanup ends.
 /// </para>
 /// <para>
 /// <b>Terminal behavior.</b> When the session reports ShouldClose (GOODBYE, terminal failure,
@@ -43,6 +41,7 @@ internal static class BoltTcpConnection
         var failed = false;
         var outcome = "closed";
         BoltConnectionSession? session = null;
+        SslStream? secureStream = null;
 
         try
         {
@@ -77,6 +76,7 @@ internal static class BoltTcpConnection
                         connectionId,
                         sslStream.SslProtocol.ToString());
                     protocolStream = sslStream;
+                    secureStream = sslStream;
                 }
                 catch (Exception ex)
                 {
@@ -191,17 +191,33 @@ internal static class BoltTcpConnection
         }
         finally
         {
-            // Exactly-once session cleanup: Disconnect retires any active operation (idempotent,
-            // a no-op once terminal); Dispose marks the session disposed.
             try
             {
-                session?.Disconnect();
-                session?.Dispose();
+                client.Dispose();
+                secureStream?.Dispose();
             }
             catch (Exception)
             {
-                // Session cleanup is bounded and never throws by accepted contract; contain any
-                // residual fault so connection accounting stays accurate.
+                // Socket/TLS disposal can race a force-close.
+            }
+
+            if (session is not null)
+            {
+                // The message loop has joined its worker and callbacks. A cursor's disposal can
+                // itself block, so keep this pipeline registered while cleanup runs off the pool.
+                if (session.HasActiveOperation)
+                {
+                    await BoltProviderDispatch.OnWorker(session.Dispose).ConfigureAwait(false);
+                }
+                else
+                {
+                    session.Dispose();
+                }
+
+                if (session.LastCleanupFailure is not null)
+                {
+                    diagnostics.Report(BoltTransportEventKind.ProviderLifecycleFailed, connectionId, "operation-dispose");
+                }
             }
 
             // Connection accounting is reported exactly once per connection (the early returns
@@ -223,65 +239,235 @@ internal static class BoltTcpConnection
         BoltPlaintextTerminalClose? plaintextClose,
         CancellationToken shutdownCancellationToken)
     {
-        var reader = new BoltMessageReader(stream, options.FramingLimits);
         var codec = new BoltMessageCodec();
+        var readAhead = new BoltConnectionReadAhead(stream, options, shutdownCancellationToken);
+        BoltProviderDispatch? dispatch = null;
 
-        while (!shutdownCancellationToken.IsCancellationRequested)
+        try
         {
-            byte[]? message;
-            using (var readCts = CancellationTokenSource.CreateLinkedTokenSource(shutdownCancellationToken))
+            while (!shutdownCancellationToken.IsCancellationRequested)
             {
-                readCts.CancelAfter(options.MessageReadTimeout);
-                message = await reader.ReadMessageAsync(readCts.Token).ConfigureAwait(false);
+                var message = await readAhead.ReadNextAsync().ConfigureAwait(false);
+                if (message is null)
+                {
+                    return null;
+                }
+
+                BoltSessionResult result;
+                if (IsControl(message, BoltMessageSignatures.Reset))
+                {
+                    result = await ResetAsync(message).ConfigureAwait(false);
+                }
+                else if (IsControl(message, BoltMessageSignatures.Goodbye))
+                {
+                    ReportProcessed(message, 0, BoltConnectionState.Defunct);
+                    return null;
+                }
+                else if (MayExecuteProviderWork(message, session.State))
+                {
+                    dispatch = new BoltProviderDispatch(session, message);
+                    while (!dispatch.Work.IsCompleted)
+                    {
+                        await Task.WhenAny(dispatch.Work, readAhead.ReadPending()).ConfigureAwait(false);
+                        if (dispatch.Work.IsCompleted)
+                        {
+                            // Completion wins a tie. The read remains available in wire order.
+                            break;
+                        }
+
+                        var next = await readAhead.TakePendingAsync().ConfigureAwait(false);
+                        if (next is null)
+                        {
+                            return null;
+                        }
+
+                        if (IsControl(next, BoltMessageSignatures.Goodbye))
+                        {
+                            return null;
+                        }
+
+                        if (IsControl(next, BoltMessageSignatures.Reset))
+                        {
+                            var reset = await ResetAsync(next).ConfigureAwait(false);
+                            await WriteInterruptedResetAsync(message, next, reset).ConfigureAwait(false);
+                            if (reset.ShouldClose)
+                            {
+                                return (false, "reset-failed");
+                            }
+                            break;
+                        }
+
+                        if (!readAhead.TryBuffer(next))
+                        {
+                            return (true, "lookahead-capacity");
+                        }
+                    }
+
+                    if (dispatch is null)
+                    {
+                        // A successful interrupt has already written both responses.
+                        continue;
+                    }
+                    result = await FinishDispatchAsync(shutdownCancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    // Session owns all decoding and refusal classification. A terminal request
+                    // can dispose a cursor too. Keep that path tracked off the transport pool.
+                    if (session.HasActiveOperation)
+                    {
+                        dispatch = new BoltProviderDispatch(session, message);
+                        result = await FinishDispatchAsync(shutdownCancellationToken).ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        result = session.ReceiveBytes(message);
+                    }
+                }
+
+                if (plaintextClose is not null && result.PlaintextCloseEligible)
+                {
+                    await readAhead.StopAsync().ConfigureAwait(false);
+                    var plaintext = (NetworkStream)stream;
+                    return await plaintextClose.RunAsync(client, plaintext, connectionId, options.WriteTimeout,
+                        (cancellation, pending) => WritePlaintextTerminalResponseAsync(
+                            plaintext, codec, result.Responses, cancellation, pending),
+                        () => ReportProcessed(message, result.Responses.Count, result.State),
+                        shutdownCancellationToken).ConfigureAwait(false);
+                }
+
+                await WriteResponsesAsync(stream, codec, result.Responses, options.WriteTimeout, shutdownCancellationToken)
+                    .ConfigureAwait(false);
+                ReportProcessed(message, result.Responses.Count, result.State);
+                if (result.ShouldClose)
+                {
+                    return null;
+                }
             }
-
-            if (message is null)
+            return null;
+        }
+        finally
+        {
+            dispatch?.RequestCancellation();
+            try
             {
-                // Clean EOF before any message byte: the client disconnected deliberately.
-                // Connection accounting is reported once by the pipeline's finally block.
-                return null;
+                client.Dispose();
+                await readAhead.StopAsync().ConfigureAwait(false);
+                if (stream is SslStream ssl)
+                {
+                    ssl.Dispose();
+                }
             }
-
-            // B5-B-F01-R1: the complete payload is processed by the accepted B3-B session entry
-            // point, which owns decoding and the documented refusal classification. The transport
-            // must not pre-decode: doing so closed the connection at the B3-A boundary for valid
-            // but unsupported commands (BEGIN/COMMIT/ROLLBACK/ROUTE) before the session's
-            // documented terminal refusal could run (finding B5-B-IMPL-F01 / B5-B-Q1-F01).
-            var result = session.ReceiveBytes(message);
-            if (plaintextClose is not null && result.PlaintextCloseEligible)
+            finally
             {
-                var plaintext = (NetworkStream)stream;
-                return await plaintextClose.RunAsync(client, plaintext, connectionId, options.WriteTimeout,
-                    (cancellation, pending) => WritePlaintextTerminalResponseAsync(
-                        plaintext, codec, result.Responses, cancellation, pending),
-                    () => diagnostics.Report(BoltTransportEventKind.MessageProcessed, connectionId,
-                        $"sig={DescribePayloadSignature(message)} responses={result.Responses.Count} state={result.State}"),
-                    shutdownCancellationToken).ConfigureAwait(false);
-            }
-
-            await WriteResponsesAsync(
-                    stream,
-                    codec,
-                    result.Responses,
-                    options.WriteTimeout,
-                    shutdownCancellationToken)
-                .ConfigureAwait(false);
-            diagnostics.Report(
-                BoltTransportEventKind.MessageProcessed,
-                connectionId,
-                $"sig={DescribePayloadSignature(message)} responses={result.Responses.Count} state={result.State}");
-
-            if (result.ShouldClose || session.IsDefunct)
-            {
-                // Terminal outcome (GOODBYE, fatal protocol error, failed retirement): the final
-                // responses (if any) were written; the connection closes. No RESET recovery, no
-                // further messages. Connection accounting is reported once by the finally block.
-                return null;
+                diagnostics.Report(BoltTransportEventKind.TransportClosed, connectionId, null);
+                if (dispatch is not null)
+                {
+                    // A wait timeout is a wire outcome. Observe the actual invocation and any
+                    // callback, regardless of how long they take, before session disposal.
+                    await FinishDispatchAsync(CancellationToken.None).ConfigureAwait(false);
+                }
             }
         }
 
-        return null;
+        async Task<BoltSessionResult> ResetAsync(byte[] reset)
+        {
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(shutdownCancellationToken);
+            budget.CancelAfter(options.ResetRecoveryTimeout);
+            try
+            {
+                if (dispatch is not null)
+                {
+                    dispatch.RequestCancellation();
+                    var interrupted = await FinishDispatchAsync(budget.Token).ConfigureAwait(false);
+                    if (interrupted.ShouldClose)
+                    {
+                        return ResetFailed();
+                    }
+                }
+
+                if (!session.HasActiveOperation)
+                {
+                    return session.ReceiveBytes(reset);
+                }
+
+                dispatch = new BoltProviderDispatch(session, reset);
+                return await FinishDispatchAsync(budget.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!shutdownCancellationToken.IsCancellationRequested)
+            {
+                return ResetFailed();
+            }
+        }
+
+        async Task<BoltSessionResult> FinishDispatchAsync(CancellationToken waitToken)
+        {
+            var current = dispatch!;
+            BoltSessionResult result;
+            try
+            {
+                result = await current.Work.WaitAsync(waitToken).ConfigureAwait(false);
+            }
+            catch when (current.Work.IsFaulted)
+            {
+                // When the worker itself faults, still observe any cancellation callback before
+                // releasing the ownership. A mere wait timeout leaves this dispatch registered.
+                await current.ObserveCancellationAsync(waitToken).ConfigureAwait(false);
+                current.Dispose();
+                dispatch = null;
+                throw;
+            }
+
+            var cancellationSucceeded = await current.ObserveCancellationAsync(waitToken).ConfigureAwait(false);
+            current.Dispose();
+            dispatch = null;
+            if (!cancellationSucceeded)
+            {
+                diagnostics.Report(BoltTransportEventKind.ProviderLifecycleFailed, connectionId, "cancellation-callback");
+                return ResetFailed();
+            }
+
+            return result;
+        }
+
+        async Task WriteInterruptedResetAsync(byte[] work, byte[] reset, BoltSessionResult result)
+        {
+            var ignored = new List<byte[]>();
+            var responses = new List<BoltResponse> { BoltProviderFailures.Interrupted() };
+            while (readAhead.TryDequeue(out var queued))
+            {
+                responses.Add(IgnoredResponse.Instance);
+                ignored.Add(queued);
+            }
+            responses.AddRange(result.Responses);
+            await WriteResponsesAsync(stream, codec, responses, options.WriteTimeout, shutdownCancellationToken)
+                .ConfigureAwait(false);
+            ReportProcessed(work, 1, BoltConnectionState.Interrupted);
+            foreach (var queued in ignored)
+            {
+                ReportProcessed(queued, 1, BoltConnectionState.Interrupted);
+            }
+            ReportProcessed(reset, result.Responses.Count, result.State);
+        }
+
+        void ReportProcessed(byte[] message, int responses, BoltConnectionState state) =>
+            diagnostics.Report(BoltTransportEventKind.MessageProcessed, connectionId,
+                $"sig={DescribePayloadSignature(message)} responses={responses} state={state}");
     }
+
+    private static BoltSessionResult ResetFailed() =>
+        BoltSessionResult.Single(BoltConnectionState.Defunct, BoltProviderFailures.ResetDidNotRetire(), shouldClose: true);
+
+    private static bool IsControl(ReadOnlySpan<byte> payload, byte signature) =>
+        payload.Length == 2 && payload[0] == 0xB0 && payload[1] == signature;
+
+    private static bool MayExecuteProviderWork(ReadOnlySpan<byte> payload, BoltConnectionState state) =>
+        payload.Length >= 2 && state switch
+        {
+            BoltConnectionState.Ready => payload[1] == BoltMessageSignatures.Run,
+            BoltConnectionState.Streaming => payload[1] is BoltMessageSignatures.Pull or BoltMessageSignatures.Discard,
+            _ => false,
+        };
 
     private static async Task WriteResponsesAsync(
         Stream stream,

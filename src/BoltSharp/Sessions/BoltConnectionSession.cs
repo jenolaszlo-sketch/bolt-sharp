@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 using BoltSharp.Messages;
 using BoltSharp.PackStream;
 
@@ -26,13 +24,10 @@ namespace BoltSharp.Sessions;
 /// mapped onto auto-commit.
 /// </para>
 /// <para>
-/// <b>Bounded RESET semantics.</b> This synchronous engine does not implement mid-flight jump-ahead
-/// interruption of a non-interruptible provider call. <c>RESET</c> is processed in arrival order:
-/// it cancels and disposes any outstanding result (using the provider's discretionary
-/// <see cref="IBoltOperation.Dispose"/>), clears recoverable failure state and returns the
-/// connection to <see cref="BoltConnectionState.Ready"/>. A provider call already executing inside
-/// <c>Prepare</c>/<c>ReadRow</c> cannot be preempted; no SUCCESS is claimed for work that is still
-/// active. This limitation is recorded in the B3-B implementation report. A provider
+/// <b>Single-owner RESET semantics.</b> Direct callers serialize requests and disconnection.
+/// The TCP/TLS transport detects mid-flight RESET independently and requests cancellation before
+/// returning here to retire the result. This engine disposes any outstanding result, clears
+/// recoverable failure state and then returns to <see cref="BoltConnectionState.Ready"/>. A provider
 /// <see cref="IBoltOperation.Dispose"/> failure during any retirement path is irreversible
 /// (B3-B-R2 fail-closed retirement): the connection becomes terminal instead of claiming recovery.
 /// </para>
@@ -104,7 +99,10 @@ public sealed class BoltConnectionSession : IDisposable
     /// response and transition the connection to <see cref="BoltConnectionState.Defunct"/>; they are
     /// never interpreted as a valid request.
     /// </summary>
-    public BoltSessionResult ReceiveBytes(ReadOnlyMemory<byte> payload)
+    public BoltSessionResult ReceiveBytes(ReadOnlyMemory<byte> payload) =>
+        ReceiveBytes(payload, CancellationToken.None);
+
+    internal BoltSessionResult ReceiveBytes(ReadOnlyMemory<byte> payload, CancellationToken cancellationToken)
     {
         ThrowIfDisposed();
 
@@ -134,11 +132,14 @@ public sealed class BoltConnectionSession : IDisposable
             return FailTerminal(ProtocolViolationFailure());
         }
 
-        return Receive(request);
+        return Receive(request, cancellationToken);
     }
 
     /// <summary>Processes one validated request object.</summary>
-    public BoltSessionResult Receive(BoltRequest request)
+    public BoltSessionResult Receive(BoltRequest request) =>
+        Receive(request, CancellationToken.None);
+
+    private BoltSessionResult Receive(BoltRequest request, CancellationToken cancellationToken)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(request);
@@ -153,9 +154,9 @@ public sealed class BoltConnectionSession : IDisposable
             HelloRequest hello => HandleHello(hello),
             LogonRequest logon => HandleLogon(logon),
             LogoffRequest => HandleLogoff(),
-            RunRequest run => HandleRun(run),
-            PullRequest pull => HandlePull(pull),
-            DiscardRequest discard => HandleDiscard(discard),
+            RunRequest run => HandleRun(run, cancellationToken),
+            PullRequest pull => HandlePull(pull, cancellationToken),
+            DiscardRequest discard => HandleDiscard(discard, cancellationToken),
             ResetRequest => HandleReset(),
             GoodbyeRequest => HandleGoodbye(),
             TelemetryRequest telemetry => HandleTelemetry(telemetry),
@@ -302,7 +303,7 @@ public sealed class BoltConnectionSession : IDisposable
         }
     }
 
-    private BoltSessionResult HandleRun(RunRequest run)
+    private BoltSessionResult HandleRun(RunRequest run, CancellationToken cancellationToken)
     {
         switch (_state)
         {
@@ -317,46 +318,46 @@ public sealed class BoltConnectionSession : IDisposable
                 return FailTerminal(ProtocolViolationFailure());
         }
 
-        IBoltOperation? operation;
         try
         {
-            operation = _provider.Prepare(run);
+            cancellationToken.ThrowIfCancellationRequested();
+            var operation = cancellationToken.CanBeCanceled && _provider is IBoltCancellableOperationProvider cancellable
+                ? cancellable.Prepare(run, cancellationToken)
+                : _provider.Prepare(run);
+
+            // Establish ownership before checking for cancellation or touching provider metadata.
+            _operation = operation;
+            cancellationToken.ThrowIfCancellationRequested();
+            if (operation is null)
+            {
+                return FailRecoverable(UnsupportedQueryFailure());
+            }
+
+            _pendingRow = null;
+            var fields = CaptureFields(operation);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (fields is null)
+            {
+                return FailRecoverable(BoltProviderFailures.Unexpected());
+            }
+
+            _fieldCount = fields.Items.Count;
+            _state = BoltConnectionState.Streaming;
+            return BoltSessionResult.Single(
+                _state,
+                SuccessResponse.FromEntries(("fields", fields)));
         }
-        catch (Exception)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
-            return FailRecoverable(ProviderFailure());
+            return Interrupt();
         }
-
-        if (operation is null)
+        catch (Exception ex)
         {
-            return FailRecoverable(UnsupportedQueryFailure());
+            return FailRecoverable(BoltProviderFailures.FromException(ex));
         }
-
-        // B3-B-R2: session ownership starts the moment Prepare returns a handle, before any
-        // provider-controlled metadata is touched (INV-01). Every later failure therefore retires
-        // this handle through the single session retirement path (INV-02). No provider metadata is
-        // read until that ownership is established.
-        _operation = operation;
-        _pendingRow = null;
-
-        // The field metadata is acquired and snapshotted exactly once, inside the ownership
-        // boundary; no RUN response is ever built from a second provider read (INV-07).
-        if (!TryCaptureFields(operation, out var fields))
-        {
-            // Invalid or unavailable metadata is a provider failure: never publish a cursor and
-            // never enter STREAMING. Retirement is attempted exactly once; a failed retirement is
-            // irreversible, so the session fails closed rather than recoverable (R2-F02).
-            return FailRecoverable(ProviderFailure());
-        }
-
-        _fieldCount = fields.Items.Count;
-        _state = BoltConnectionState.Streaming;
-        return BoltSessionResult.Single(
-            _state,
-            SuccessResponse.FromEntries(("fields", fields)));
     }
 
-    private BoltSessionResult HandlePull(PullRequest pull)
+    private BoltSessionResult HandlePull(PullRequest pull, CancellationToken cancellationToken)
     {
         if (_state == BoltConnectionState.Failed || _state == BoltConnectionState.Interrupted)
         {
@@ -374,7 +375,7 @@ public sealed class BoltConnectionSession : IDisposable
             var requested = RequestedCount(pull.N);
             for (var i = 0; i < requested; i++)
             {
-                var row = NextRow();
+                var row = NextRow(cancellationToken);
                 if (row is null)
                 {
                     return CompleteResult(responses, hasMore: false);
@@ -391,7 +392,7 @@ public sealed class BoltConnectionSession : IDisposable
                 responses.Add(RecordResponse.FromValues(row.ToArray()));
             }
 
-            if (NextRow() is { } pending)
+            if (NextRow(cancellationToken) is { } pending)
             {
                 _pendingRow = pending;
                 return BoltSessionResult.Of(_state, Append(responses, HasMoreSuccess(true)));
@@ -399,14 +400,18 @@ public sealed class BoltConnectionSession : IDisposable
 
             return CompleteResult(responses, hasMore: false);
         }
-        catch (Exception)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            return Interrupt();
+        }
+        catch (Exception ex)
         {
             // A mid-stream provider failure emits the records already read, then FAILURE.
-            return FailRecoverable(ProviderFailure(), responses);
+            return FailRecoverable(BoltProviderFailures.FromException(ex), responses);
         }
     }
 
-    private BoltSessionResult HandleDiscard(DiscardRequest discard)
+    private BoltSessionResult HandleDiscard(DiscardRequest discard, CancellationToken cancellationToken)
     {
         if (_state == BoltConnectionState.Failed || _state == BoltConnectionState.Interrupted)
         {
@@ -423,13 +428,13 @@ public sealed class BoltConnectionSession : IDisposable
             var requested = RequestedCount(discard.N);
             for (var i = 0; i < requested; i++)
             {
-                if (NextRow() is null)
+                if (NextRow(cancellationToken) is null)
                 {
                     return CompleteResult(Array.Empty<BoltResponse>(), hasMore: false);
                 }
             }
 
-            if (NextRow() is { } pending)
+            if (NextRow(cancellationToken) is { } pending)
             {
                 _pendingRow = pending;
                 return BoltSessionResult.Single(_state, HasMoreSuccess(true));
@@ -437,10 +442,22 @@ public sealed class BoltConnectionSession : IDisposable
 
             return CompleteResult(Array.Empty<BoltResponse>(), hasMore: false);
         }
-        catch (Exception)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
-            return FailRecoverable(ProviderFailure());
+            return Interrupt();
         }
+        catch (Exception ex)
+        {
+            return FailRecoverable(BoltProviderFailures.FromException(ex));
+        }
+    }
+
+    private BoltSessionResult Interrupt()
+    {
+        // The transport will retire the handle after both the provider call and cancellation
+        // callbacks finish. A result from this dispatch is superseded by the transport.
+        _state = BoltConnectionState.Interrupted;
+        return BoltSessionResult.Single(_state, BoltProviderFailures.Interrupted());
     }
 
     private BoltSessionResult HandleReset()
@@ -463,7 +480,7 @@ public sealed class BoltConnectionSession : IDisposable
         if (DetachAndDisposeOperation() is not null)
         {
             // Cleanup failure makes safe recovery impossible: fail closed (unchanged from Q1).
-            return FailTerminal(ProviderFailure());
+            return FailTerminal(BoltProviderFailures.Unexpected());
         }
 
         _state = BoltConnectionState.Ready;
@@ -512,8 +529,9 @@ public sealed class BoltConnectionSession : IDisposable
         return (int)Math.Min(n, _options.MaxRecordsPerResponse);
     }
 
-    private IReadOnlyList<PackStreamValue?>? NextRow()
+    private IReadOnlyList<PackStreamValue?>? NextRow(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (_pendingRow is not null)
         {
             var pending = _pendingRow;
@@ -521,49 +539,40 @@ public sealed class BoltConnectionSession : IDisposable
             return pending;
         }
 
-        return _operation?.ReadRow();
+        var row = cancellationToken.CanBeCanceled && _operation is IBoltCancellableOperation cancellable
+            ? cancellable.ReadRow(cancellationToken)
+            : _operation?.ReadRow();
+        cancellationToken.ThrowIfCancellationRequested();
+        return row;
     }
 
     /// <summary>
     /// Acquires the provider's field metadata once and converts it to a session-owned immutable
-    /// snapshot. Returns <see langword="false"/> when the provider returns null metadata, returns a
-    /// null field name, or throws while the metadata is read (including <c>Count</c> or indexer
-    /// access on a custom or deferred list). B3-B-R2: this is the only place the session reads
+    /// snapshot. Returns <see langword="null"/> when the provider returns null metadata or a null
+    /// field name. Exceptions reach the enclosing provider failure boundary. This is the only place the session reads
     /// <see cref="IBoltOperation.Fields"/>.
     /// </summary>
-    private static bool TryCaptureFields(
-        IBoltOperation operation,
-        [NotNullWhen(true)] out PackStreamList? fields)
+    private static PackStreamList? CaptureFields(IBoltOperation operation)
     {
-        fields = null;
-        try
+        var names = operation.Fields;
+        if (names is null)
         {
-            var names = operation.Fields;
-            if (names is null)
+            return null;
+        }
+
+        var values = new PackStreamValue?[names.Count];
+        for (var i = 0; i < values.Length; i++)
+        {
+            var name = names[i];
+            if (name is null)
             {
-                return false;
+                return null;
             }
 
-            var values = new PackStreamValue?[names.Count];
-            for (var i = 0; i < values.Length; i++)
-            {
-                var name = names[i];
-                if (name is null)
-                {
-                    return false;
-                }
-
-                values[i] = new PackStreamString(name);
-            }
-
-            fields = new PackStreamList(values);
-            return true;
+            values[i] = new PackStreamString(name);
         }
-        catch (Exception)
-        {
-            fields = null;
-            return false;
-        }
+
+        return new PackStreamList(values);
     }
 
     private BoltSessionResult CompleteResult(IReadOnlyList<BoltResponse> responses, bool hasMore)
@@ -575,7 +584,7 @@ public sealed class BoltConnectionSession : IDisposable
             // irreversible: report the completion as FAILURE (never SUCCESS) and make the connection
             // permanently unusable instead of recoverable.
             _state = BoltConnectionState.Defunct;
-            return BoltSessionResult.Of(_state, Append(responses, ProviderFailure()), shouldClose: true);
+            return BoltSessionResult.Of(_state, Append(responses, BoltProviderFailures.Unexpected()), shouldClose: true);
         }
 
         _state = BoltConnectionState.Ready;
@@ -675,12 +684,6 @@ public sealed class BoltConnectionSession : IDisposable
         ("gql_status", new PackStreamString("50N42")),
         ("neo4j_code", new PackStreamString("Neo.ClientError.Request.Invalid")),
         ("description", new PackStreamString("The requested operation is not supported by this server.")),
-        ("diagnostic_record", EmptyMap));
-
-    private static FailureResponse ProviderFailure() => FailureResponse.FromEntries(
-        ("gql_status", new PackStreamString("50N00")),
-        ("neo4j_code", new PackStreamString("Neo.DatabaseError.General.UnknownError")),
-        ("description", new PackStreamString("The operation provider failed while executing the request.")),
         ("diagnostic_record", EmptyMap));
 
     private static FailureResponse RowShapeFailure() => FailureResponse.FromEntries(
