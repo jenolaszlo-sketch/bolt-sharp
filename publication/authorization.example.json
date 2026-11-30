@@ -1,0 +1,21 @@
+{
+  "schema": "boltsharp.publication.authorization/v1",
+  "packageId": "BoltSharp",
+  "packageVersion": "1.0.0-preview.3",
+  "packageSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "packageSize": 0,
+  "assemblySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "assemblySize": 0,
+  "combinedFingerprintSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "artifactRunId": "0",
+  "artifactId": "0",
+  "sourceCommit": "0000000000000000000000000000000000000000",
+  "sourceTree": "0000000000000000000000000000000000000000",
+  "sourceBranch": "refs/heads/main",
+  "buildSdkVersion": "10.0.401",
+  "buildRunner": "ubuntu-latest",
+  "releaseTag": "v1.0.0-preview.3",
+  "authorizedBy": "REPLACE-WITH-OWNER-IDENTITY",
+  "authorizedAt": "REPLACE-WITH-UTC-TIMESTAMP",
+  "authorizationNote": "TEMPLATE ONLY - this is not an authorization record and must never be used to publish."
+}

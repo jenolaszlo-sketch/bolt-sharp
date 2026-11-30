@@ -1,0 +1,233 @@
+# Builds the publication artifact ONCE from an explicitly frozen source revision and retains it
+# in immutable, uniquely identified custody.
+#
+# This workflow does not publish. It never requests an OIDC token and never contacts nuget.org.
+# It produces exactly one nupkg (no symbol package), runs the existing sanitization and private
+# key scans, records the full provenance of the build, and uploads the artifact with an explicit
+# retention period. The publication workflow later retrieves this exact artifact by immutable
+# artifact id, verifies it, and transports it without rebuilding.
+#
+# The SDK is pinned to the exact version that produced the independently qualified preview.3
+# candidate (10.0.401 / Roslyn 5.9 / C# 14) so the artifact's compiler is a recorded fact rather
+# than an accident of the runner image inventory.
+
+name: Publication artifact preparation
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: 'Frozen source revision to build the publication artifact from'
+        required: true
+        type: string
+      package_version:
+        description: 'Expected package version (must match the project file)'
+        required: true
+        type: string
+      release_tag:
+        description: 'Intended release tag for this artifact (must be v<package_version>)'
+        required: true
+        type: string
+      sdk_version:
+        description: 'Exact .NET SDK version used for the authoritative pack'
+        required: false
+        default: '10.0.401'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-retain:
+    name: Build, scan and retain publication artifact
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout the frozen source revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.source_commit }}
+
+      - name: Confirm the resolved source identity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $resolved = (git rev-parse HEAD).Trim()
+          $expected = '${{ inputs.source_commit }}'.Trim()
+          if ($resolved -ne $expected) { throw "Checked out $resolved but $expected was requested." }
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          Write-Host "SOURCE_COMMIT=$resolved"
+          Write-Host "SOURCE_TREE=$tree"
+          "SOURCE_COMMIT=$resolved" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SOURCE_TREE=$tree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Set up the pinned .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ inputs.sdk_version }}
+
+      - name: Pin and confirm the SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = '${{ inputs.sdk_version }}'
+          $json = @{ sdk = @{ version = $pin; rollForward = 'disable' } } | ConvertTo-Json
+          Set-Content -Path global.json -Value $json -Encoding utf8
+          $ver = (dotnet --version).Trim()
+          if ($ver -ne $pin) { throw "Expected SDK $pin but dotnet selected $ver." }
+          Write-Host "Selected SDK: $ver"
+          "BUILD_SDK_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Validate the project version against the request
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml] $xml = Get-Content -LiteralPath src/BoltSharp/BoltSharp.csproj
+          $version = [string] $xml.Project.PropertyGroup.Version
+          if ($version -ne '${{ inputs.package_version }}') { throw "Project version $version does not match the requested ${{ inputs.package_version }}." }
+          $tag = '${{ inputs.release_tag }}'
+          if ($tag -ne "v$version") { throw "Release tag $tag does not match project version $version." }
+          Write-Host "Version=$version release_tag=$tag"
+
+      - name: Build the package (authoritative dotnet pack, single build)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path ./artifacts | Out-Null
+          dotnet pack src/BoltSharp/BoltSharp.csproj -c Release -o ./artifacts -p:IncludeSymbols=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify package contents and compute the authoritative digest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nupkg = @(Get-ChildItem ./artifacts -Filter '*.nupkg')
+          $snupkg = @(Get-ChildItem ./artifacts -Filter '*.snupkg')
+          if ($nupkg.Count -ne 1) { throw "Expected exactly 1 nupkg; found $($nupkg.Count)." }
+          if ($snupkg.Count -ne 0) { throw "Expected no symbol package; found $($snupkg.Count)." }
+          $package = $nupkg[0]
+          $hash = (Get-FileHash $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Package: $($package.Name)"
+          Write-Host "Size: $($package.Length) bytes"
+          Write-Host "SHA256: $hash"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try {
+            $entries = @($zip.Entries | ForEach-Object { $_.FullName })
+            foreach ($r in @('lib/net8.0/BoltSharp.dll', 'README.md', 'LICENSE', 'BoltSharp.nuspec')) {
+              if (-not ($entries -contains $r)) { throw "Package is missing required entry '$r'." }
+            }
+            if ($entries.Count -ne 7) { throw "Expected exactly 7 package entries; found $($entries.Count): $($entries -join ', ')" }
+            Write-Host "Entries: $($entries -join ', ')"
+            "PACKAGE_ENTRIES=$($entries -join ',')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } finally { $zip.Dispose() }
+          "PACKAGE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PACKAGE_SIZE=$($package.Length)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Artifact and secret security checks (before any custody is established)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/tools/scan_for_private_keys.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/tools/sanitize_artifacts.py docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01/results --scan-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/tools/sanitize_artifacts.py docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/results --scan-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "SECURITY_SCAN_RESULT=pass" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Compute the assembly identity and API/IL fingerprint
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $package = Get-ChildItem ./artifacts -Filter '*.nupkg' | Select-Object -First 1
+          $tmp = Join-Path $env:RUNNER_TEMP 'pkg'
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          [IO.Compression.ZipFile]::ExtractToDirectory($package.FullName, $tmp)
+          $dll = Join-Path $tmp 'lib/net8.0/BoltSharp.dll'
+          $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+          $dllSize = (Get-Item $dll).Length
+          Write-Host "Assembly SHA256: $dllSize bytes / $dllHash"
+          "ASSEMBLY_SHA256=$dllHash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ASSEMBLY_SIZE=$dllSize" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          dotnet build .github/tools/assembly-inspector/assembly-inspector.csproj -c Release --nologo -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tool = '.github/tools/assembly-inspector/bin/Release/net10.0/assembly-inspector.dll'
+          $fp = dotnet $tool fingerprint $dll | ConvertFrom-Json
+          $fp | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath ./artifacts/assembly-fingerprint.json -Encoding utf8
+          Write-Host "Fingerprint combined: $($fp.combinedSha256)"
+          "COMBINED_FINGERPRINT_SHA256=$($fp.combinedSha256)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ASSEMBLY_MVID=$($fp.mvid)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ASSEMBLY_INFORMATIONAL_VERSION=$($fp.informationalVersion)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PUBLIC_API_SHA256=$($fp.publicApiSha256)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "METHOD_BODY_IL_SHA256=$($fp.methodBodyIlSha256)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Write the build provenance record
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $provenance = [ordered]@{
+            schema = 'boltsharp.publication.artifact-provenance/v1'
+            sourceCommit = $env:SOURCE_COMMIT
+            sourceTree = $env:SOURCE_TREE
+            packageId = 'BoltSharp'
+            packageVersion = '${{ inputs.package_version }}'
+            packageFileName = (Get-ChildItem ./artifacts -Filter '*.nupkg' | Select-Object -First 1).Name
+            packageSha256 = $env:PACKAGE_SHA256
+            packageSize = [int64]$env:PACKAGE_SIZE
+            packageEntries = $env:PACKAGE_ENTRIES.Split(',')
+            assemblySha256 = $env:ASSEMBLY_SHA256
+            assemblySize = [int64]$env:ASSEMBLY_SIZE
+            assemblyMvid = $env:ASSEMBLY_MVID
+            assemblyInformationalVersion = $env:ASSEMBLY_INFORMATIONAL_VERSION
+            combinedFingerprintSha256 = $env:COMBINED_FINGERPRINT_SHA256
+            publicApiSha256 = $env:PUBLIC_API_SHA256
+            methodBodyIlSha256 = $env:METHOD_BODY_IL_SHA256
+            releaseTag = '${{ inputs.release_tag }}'
+            buildSdkVersion = $env:BUILD_SDK_VERSION
+            buildRunnerImage = 'ubuntu-latest'
+            buildRunnerOs = 'Linux'
+            buildWorkflow = '.github/workflows/pub-prep-artifact.yml'
+            buildWorkflowSha256 = (Get-FileHash '.github/workflows/pub-prep-artifact.yml' -Algorithm SHA256).Hash.ToLowerInvariant()
+            packCommand = 'dotnet pack src/BoltSharp/BoltSharp.csproj -c Release -o ./artifacts -p:IncludeSymbols=false'
+            securityScanResult = $env:SECURITY_SCAN_RESULT
+            symbolPackageIncluded = $false
+            artifactRunId = "${{ github.run_id }}"
+            artifactRunAttempt = "${{ github.run_attempt }}"
+            workflowRunUrl = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            createdAtUtc = [DateTime]::UtcNow.ToString('o')
+          }
+          $provenance | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath ./artifacts/provenance.json -Encoding utf8
+          $provenance | ConvertTo-Json -Depth 8 | Write-Host
+
+      - name: Retain the artifact in immutable custody
+        uses: actions/upload-artifact@v4
+        with:
+          name: boltsharp-publication-artifact-${{ inputs.package_version }}-${{ env.SOURCE_COMMIT }}
+          path: ./artifacts
+          if-no-files-found: error
+          retention-days: 90
+          include-hash-files: true
+          compression-level: 0
+
+      - name: Report the custody identifiers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "boltsharp-publication-artifact-${{ inputs.package_version }}-${{ env.SOURCE_COMMIT }}"
+          $artifact = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq ".artifacts[] | select(.name == '$name')"
+          if (-not $artifact) { throw "Uploaded artifact '$name' was not found in the run." }
+          $a = $artifact | ConvertFrom-Json
+          Write-Host "ARTIFACT_ID=$($a.id)"
+          Write-Host "ARTIFACT_NAME=$($a.name)"
+          Write-Host "ARTIFACT_EXPIRES=$($a.expires_at)"
+          Write-Host "ARTIFACT_SIZE=$($a.size_in_bytes)"
+          Write-Host "PACKAGE_SHA256=$env:PACKAGE_SHA256"
+          "ARTIFACT_ID=$($a.id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARTIFACT_NAME=$($a.name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARTIFACT_EXPIRES=$($a.expires_at)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

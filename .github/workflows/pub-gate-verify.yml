@@ -1,0 +1,163 @@
+# Exercises the publication gate with positive and negative controls using a credential-free
+# simulated transport.
+#
+# This workflow never requests an OIDC token and never contacts nuget.org. It downloads the
+# qualified artifact by its immutable artifact id, constructs a SYNTHETIC test authorization
+# record in the runner's temporary workspace (never committed, never an owner authorization), and
+# runs the same verification script that the publication workflow uses against every mandatory
+# prerequisite violation. Any control that does not fail closed is a failure of this workflow.
+#
+# The static structural controls assert that the publication workflow contains no build/pack/
+# restore command and that verification precedes authentication and transport.
+
+name: Publication gate qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: 'Workflow run id that produced the qualified publication artifact'
+        required: true
+        type: string
+      artifact_id:
+        description: 'Immutable artifact id of the qualified publication artifact'
+        required: true
+        type: string
+      package_sha256:
+        description: 'Expected SHA-256 of the package'
+        required: true
+        type: string
+      package_version:
+        description: 'Package version'
+        required: true
+        type: string
+      source_commit:
+        description: 'Frozen source revision the artifact was built from'
+        required: true
+        type: string
+      release_tag:
+        description: 'Intended release tag'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gate-controls:
+    name: Positive and negative publication gate controls
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
+      ARTIFACT_ID: ${{ inputs.artifact_id }}
+      EXPECTED_PACKAGE_SHA256: ${{ inputs.package_sha256 }}
+      PACKAGE_VERSION: ${{ inputs.package_version }}
+      SOURCE_COMMIT: ${{ inputs.source_commit }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - name: Checkout the qualification harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Retrieve the qualified artifact by immutable artifact id
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = '${{ github.repository }}'
+          New-Item -ItemType Directory -Force -Path ./gate | Out-Null
+          curl -sSL -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' `
+            "https://api.github.com/repos/$repo/actions/artifacts/$env:ARTIFACT_ID/zip" -o ./gate/artifact.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Artifact download failed.' }
+          Write-Host "Downloaded $((Get-Item ./gate/artifact.zip).Length) bytes"
+
+      - name: Artifact retrieval negative controls
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = '${{ github.repository }}'
+          $results = @()
+
+          # Control: an artifact id that does not exist must not yield an artifact.
+          $bogusId = '999999999999'
+          $code = 0
+          gh api "repos/$repo/actions/artifacts/$bogusId" *>&1 | Out-Null
+          $code = $LASTEXITCODE
+          $results += [ordered]@{ control = 'download-unknown-artifact-id'; artifactId = $bogusId; exitCode = $code; failedClosed = ($code -ne 0) }
+          Write-Host "download-unknown-artifact-id exit=$code"
+
+          # Control: a run id that does not exist must not yield an artifact.
+          $bogusRun = '1'
+          $code = 0
+          gh api "repos/$repo/actions/runs/$bogusRun/artifacts" *>&1 | Out-Null
+          $code = $LASTEXITCODE
+          $results += [ordered]@{ control = 'download-unknown-run-id'; runId = $bogusRun; exitCode = $code; failedClosed = ($code -ne 0) }
+          Write-Host "download-unknown-run-id exit=$code"
+
+          $bad = @($results | Where-Object { -not $_.failedClosed })
+          $results | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath ./gate/artifact-retrieval-controls.json -Encoding utf8
+          if ($bad.Count -gt 0) { throw "Artifact retrieval controls did not fail closed: $($bad.control -join ', ')" }
+
+      - name: Build the synthetic test authorization record
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $tmp = Join-Path $env:RUNNER_TEMP 'gatepkg'
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          [IO.Compression.ZipFile]::ExtractToDirectory('./gate/artifact.zip', $tmp)
+          $pkg = Get-ChildItem $tmp -Filter '*.nupkg' -Recurse | Select-Object -First 1
+          $prov = Get-Content (Join-Path $tmp 'provenance.json') -Raw | ConvertFrom-Json
+          $hash = (Get-FileHash $pkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $size = (Get-Item $pkg.FullName).Length
+          $dll = Join-Path $tmp 'lib/net8.0/BoltSharp.dll'
+          $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+          $dllSize = (Get-Item $dll).Length
+          $record = [ordered]@{
+            schema = 'boltsharp.publication.authorization/v1'
+            packageId = 'BoltSharp'
+            packageVersion = $env:PACKAGE_VERSION
+            packageSha256 = $hash
+            packageSize = $size
+            assemblySha256 = $dllHash
+            assemblySize = $dllSize
+            combinedFingerprintSha256 = $prov.combinedFingerprintSha256
+            artifactRunId = $env:ARTIFACT_RUN_ID
+            artifactId = $env:ARTIFACT_ID
+            sourceCommit = $env:SOURCE_COMMIT
+            sourceTree = $prov.sourceTree
+            sourceBranch = $prov.sourceBranch
+            buildSdkVersion = $prov.buildSdkVersion
+            buildRunner = $prov.buildRunnerImage
+            releaseTag = $env:RELEASE_TAG
+            authorizedBy = 'GATE-QUALIFICATION-SYNTHETIC-NOT-AN-OWNER-AUTHORIZATION'
+            authorizedAt = [DateTime]::UtcNow.ToString('o')
+            authorizationNote = 'Synthetic record generated inside the gate qualification workflow for control testing only. It is not an owner authorization and was never committed.'
+          }
+          $record | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath ./gate/authorization.synthetic.json -Encoding utf8
+          $record | ConvertTo-Json -Depth 8 | Write-Host
+
+      - name: Run the publication gate control matrix
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          pwsh -NoProfile -File .github/scripts/run-publication-gate-controls.ps1 `
+            -ArtifactZip ./gate/artifact.zip `
+            -AuthorizationPath ./gate/authorization.synthetic.json `
+            -WorkDirectory ./gate/work `
+            -RepositoryRoot . `
+            -SummaryPath ./gate/gate-control-summary.json
+          if ($LASTEXITCODE -ne 0) { throw 'One or more publication gate controls did not behave as required.' }
+
+      - name: Retain the gate qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-gate-qualification-${{ github.run_id }}
+          path: ./gate
+          if-no-files-found: error
+          retention-days: 90

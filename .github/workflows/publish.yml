@@ -1,14 +1,50 @@
+# Publishes the exact artifact that was independently qualified and authorized.
+#
+# Correction to the previous mechanism (BOLTSHARP-PUB-PREP-01):
+#
+#   Previously this workflow rebuilt the package from the tag at publication time. That cannot
+#   satisfy the release invariant "the package submitted to NuGet must be byte-identical to the
+#   exact artifact accepted for publication": `dotnet pack` is not byte-reproducible, because the
+#   nupkg container stores wall-clock entry timestamps. Two consecutive packs of identical source
+#   produce different package digests. The published bytes were therefore never the qualified
+#   bytes.
+#
+#   This workflow builds nothing. It retrieves the accepted artifact by its immutable artifact id
+#   from the exact workflow run that produced it, verifies the artifact against the owner
+#   authorization record, and only then requests a trusted-publishing credential and transports
+#   the already verified file. No build, pack, restore or repack step exists in this file, and a
+#   structural control in the publication gate qualification workflow asserts that.
+#
+#   Every prerequisite is checked before authentication. A missing, expired, substituted, modified
+#   or ambiguous artifact, an absent authorization, an authorization for a different package, a
+#   digest mismatch or a version/revision mismatch all fail closed before any credential is
+#   requested and before any transport is attempted.
+
 name: Publish to NuGet
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Existing release tag to build and publish (e.g. v1.0.0-preview.1)'
+        description: 'Release tag that carries the authorization record (e.g. v1.0.0-preview.3)'
         required: true
+        type: string
+      artifact_run_id:
+        description: 'Workflow run id that produced the qualified publication artifact'
+        required: true
+        type: string
+      artifact_id:
+        description: 'Immutable artifact id of the qualified publication artifact'
+        required: true
+        type: string
+      package_sha256:
+        description: 'Expected SHA-256 of the package to publish'
+        required: true
+        type: string
+      authorization_path:
+        description: 'Path of the owner authorization record inside the release tag'
+        required: false
+        default: 'publication/authorization.json'
         type: string
 
 permissions:
@@ -16,116 +52,158 @@ permissions:
 
 jobs:
   publish:
+    name: Verify and publish the authorized artifact
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: read
+      actions: read
+      id-token: write
     env:
-      # Target tag: explicit input on manual dispatch, otherwise the pushed tag. The corrected
-      # workflow (this file) lives on main and can build a frozen historical tag by checking it
-      # out, without ever moving or replacing the tag.
-      TARGET_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
+      ARTIFACT_ID: ${{ inputs.artifact_id }}
+      EXPECTED_PACKAGE_SHA256: ${{ inputs.package_sha256 }}
+      AUTHORIZATION_PATH: ${{ inputs.authorization_path }}
     steps:
-      - name: Checkout the release tag
-        uses: actions/checkout@v6
+      - name: Checkout the release tag (frozen)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          persist-credentials: false
           fetch-tags: true
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          ref: ${{ inputs.release_tag }}
 
-      - name: Setup .NET
+      - name: Confirm the checked-out tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^v\d') { throw "Target '$tag' is not a release tag (v*)." }
+          $resolved = (git describe --tags --exact-match 2>$null)
+          if ($LASTEXITCODE -ne 0) { throw "The checkout is not exactly at tag $tag." }
+          Write-Host "Checked out $resolved at commit $((git rev-parse HEAD).Trim())"
+
+      # The .NET SDK is present only so that `dotnet nuget push` can transport the already
+      # verified file. No build, pack, restore or publish command is executed in this workflow.
+      - name: Set up the .NET SDK for transport only
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: '10.0.401'
 
-      # Require a tag-shaped target whose name matches the checked-out project version. This
-      # prevents accidentally packaging current main under a release identity.
-      - name: Validate target tag matches checked-out version
-        shell: pwsh
-        run: |
-          $tag = $env:TARGET_TAG
-          if ($tag -notmatch '^v\d') {
-            Write-Error "Target '$tag' is not a release tag (v*). Refusing to package."
-            exit 1
-          }
-          [xml] $xml = Get-Content -LiteralPath src/BoltSharp/BoltSharp.csproj
-          $VERSION = [string] $xml.Project.PropertyGroup.Version
-          if (-not $VERSION) {
-            Write-Error "Could not read <Version> from src/BoltSharp/BoltSharp.csproj"
-            exit 1
-          }
-          if ($tag -ne "v$VERSION") {
-            Write-Error "Target tag $tag does not match checked-out release version $VERSION"
-            exit 1
-          }
-          Write-Host "Building release $tag from commit $($env:GITHUB_SHA)"
-
-      # The frozen v1.0.0-preview.1 tag's csproj references README.md/LICENSE relative to
-      # src/BoltSharp and enables the (now failing) symbols package. Copy the root files and
-      # disable symbols on the command line so the corrected workflow can rebuild either the
-      # historical tag or current main with the same authoritative `dotnet pack` mechanism.
-      - name: Prepare package files
+      - name: Confirm the authorization record is present
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $dest = 'src/BoltSharp'
-          Copy-Item -Path README.md -Destination (Join-Path $dest 'README.md') -Force
-          Copy-Item -Path LICENSE -Destination (Join-Path $dest 'LICENSE') -Force
+          $path = $env:AUTHORIZATION_PATH
+          if (-not (Test-Path -LiteralPath $path)) {
+            throw "Authorization record '$path' is not present in $env:RELEASE_TAG. Publication is refused."
+          }
+          Write-Host "Authorization record: $path"
+          Get-Content -LiteralPath $path -Raw | Write-Host
 
-      - name: Build library package (authoritative dotnet pack)
+      - name: Retrieve the exact artifact by immutable artifact id
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          dotnet pack src/BoltSharp/BoltSharp.csproj -c Release -o ./artifacts -p:IncludeSymbols=false
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $repo = '${{ github.repository }}'
+          $id = $env:ARTIFACT_ID
+          $runId = $env:ARTIFACT_RUN_ID
+          $meta = gh api "repos/$repo/actions/artifacts/$id" | ConvertFrom-Json
+          if ([string]$meta.id -ne $id) { throw "Artifact metadata id '$($meta.id)' does not match the requested $id." }
+          if ([string]$meta.workflow_run.id -ne $runId) {
+            throw "Artifact $id belongs to workflow run $($meta.workflow_run.id), not the requested $runId."
+          }
+          if ($meta.expired) { throw "Artifact $id has expired. Custody is lost and publication is refused." }
+          Write-Host "Artifact: $($meta.name)"
+          Write-Host "Artifact id: $($meta.id)"
+          Write-Host "Produced by run: $($meta.workflow_run.id)"
+          Write-Host "Expires: $($meta.expires_at)"
+          Write-Host "Size: $($meta.size_in_bytes) bytes"
+          New-Item -ItemType Directory -Force -Path ./artifact | Out-Null
+          curl -sSL -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' `
+            "https://api.github.com/repos/$repo/actions/artifacts/$id/zip" -o ./artifact/artifact.zip
+          if ($LASTEXITCODE -ne 0) { throw "Artifact download failed." }
+          $zip = Get-Item ./artifact/artifact.zip
+          Write-Host "Downloaded $($zip.Length) bytes"
+          if ($zip.Length -lt 100) { throw "Downloaded artifact is implausibly small." }
+          "ARTIFACT_NAME=$($meta.name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARTIFACT_EXPIRES=$($meta.expires_at)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Verify package contents
+      - name: Verify the artifact against the authorization record
         shell: pwsh
         run: |
-          $nupkg = @(Get-ChildItem ./artifacts/BoltSharp.*.nupkg)
-          if ($nupkg.Count -ne 1) {
-            throw "Expected exactly 1 NuGet package; found $($nupkg.Count)."
-          }
-          $package = $nupkg[0]
-          Write-Host "Package: $($package.Name)"
-          Write-Host "Size: $($package.Length) bytes"
-          Write-Host "SHA256: $((Get-FileHash $package.FullName -Algorithm SHA256).Hash)"
+          $ErrorActionPreference = 'Stop'
+          pwsh -NoProfile -File .github/scripts/verify-publication-artifact.ps1 `
+            -ArtifactZip ./artifact/artifact.zip `
+            -AuthorizationPath $env:AUTHORIZATION_PATH `
+            -ExpectedPackageSha256 $env:EXPECTED_PACKAGE_SHA256 `
+            -ExpectedReleaseTag $env:RELEASE_TAG `
+            -ExpectedArtifactId $env:ARTIFACT_ID `
+            -ExpectedArtifactRunId $env:ARTIFACT_RUN_ID `
+            -OutputPath ./artifact/verification-result.json
+          if ($LASTEXITCODE -ne 0) { throw 'Publication artifact verification failed. Publication is refused.' }
+
+      - name: Extract the verified package for transport
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
-          try {
-            $entries = $zip.Entries | ForEach-Object { $_.FullName }
-            foreach ($r in @('lib/net8.0/BoltSharp.dll', 'README.md', 'LICENSE')) {
-              if (-not ($entries -contains $r)) { throw "Package is missing required entry '$r'." }
-            }
-            Write-Host "Entries: $($entries -join ', ')"
-          } finally {
-            $zip.Dispose()
+          New-Item -ItemType Directory -Force -Path ./artifact/extracted | Out-Null
+          [IO.Compression.ZipFile]::ExtractToDirectory('./artifact/artifact.zip', './artifact/extracted')
+          $packages = @(Get-ChildItem ./artifact/extracted -Filter '*.nupkg' -Recurse)
+          if ($packages.Count -ne 1) { throw "Expected exactly one package for transport; found $($packages.Count)." }
+          $package = $packages[0]
+          $hash = (Get-FileHash $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Transport candidate: $($package.Name)"
+          Write-Host "SHA256: $hash"
+          if ($hash -ne $env:EXPECTED_PACKAGE_SHA256.ToLowerInvariant()) {
+            throw "Transport candidate digest $hash does not match the authorized $env:EXPECTED_PACKAGE_SHA256."
           }
+          "PACKAGE_PATH=$($package.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VERIFIED_PACKAGE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Artifact and secret security checks (before authentication)
-        shell: pwsh
-        run: |
-          python docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/tools/scan_for_private_keys.py
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/tools/sanitize_artifacts.py docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01/results --scan-only
-          python docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/tools/sanitize_artifacts.py docs/reviews/Q-B5B-09-TLS-LINUX-QUAL-01-R1/results --scan-only
-
-      - name: NuGet login (OIDC -> temp API key)
+      # Authentication is requested only after every prerequisite has passed.
+      - name: NuGet login (OIDC -> temporary API key)
         id: login
         uses: NuGet/login@v1
         with:
           user: ${{ secrets.NUGET_USER }}
 
-      - name: Publish to NuGet.org
+      - name: Publish the verified artifact to NuGet.org
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
+          $ErrorActionPreference = 'Stop'
           if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
             throw 'NuGet trusted publishing did not return a temporary API key.'
           }
-          $package = Get-ChildItem ./artifacts/BoltSharp.*.nupkg
-          dotnet nuget push $package.FullName `
+          # Re-verify the digest immediately before transport.
+          $package = $env:PACKAGE_PATH
+          $hash = (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $env:VERIFIED_PACKAGE_SHA256.ToLowerInvariant()) {
+            throw "Package digest changed between verification and transport: $hash."
+          }
+          dotnet nuget push $package `
             --source https://api.nuget.org/v3/index.json `
             --api-key $env:NUGET_API_KEY `
             --skip-duplicate
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "Published the verified artifact $hash."
+
+      - name: Record the publication receipt
+        if: always()
+        shell: pwsh
+        run: |
+          $receipt = [ordered]@{
+            releaseTag = $env:RELEASE_TAG
+            artifactId = $env:ARTIFACT_ID
+            artifactRunId = $env:ARTIFACT_RUN_ID
+            artifactName = $env:ARTIFACT_NAME
+            artifactExpires = $env:ARTIFACT_EXPIRES
+            verifiedPackageSha256 = $env:VERIFIED_PACKAGE_SHA256
+            publishedAtUtc = [DateTime]::UtcNow.ToString('o')
+            workflowRunUrl = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          $receipt | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath ./artifact/publication-receipt.json -Encoding utf8
+          $receipt | ConvertTo-Json -Depth 4 | Write-Host

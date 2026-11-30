@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!--
+      Publication artifact analysis tool. Reads managed assemblies and their embedded portable
+      PDBs to produce a public API / method body IL fingerprint. It is read-only analysis tooling
+      used by the publication artifact preparation workflow; it is not part of the shipped package
+      and is not referenced by the BoltSharp library.
+    -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>assembly-inspector</AssemblyName>
+    <RootNamespace>AssemblyInspector</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

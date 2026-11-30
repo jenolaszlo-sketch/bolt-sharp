@@ -1,0 +1,329 @@
+# Independently qualifies the exact publication artifact through actual package references.
+#
+# This workflow does not build the package and does not publish anything. It consumes the accepted
+# artifact by its immutable artifact id, resolves BoltSharp from an isolated local feed with a
+# fresh package cache, and executes package consumers, the repository's own test suites converted
+# to package references, and the BOLT-01 / BOLT-02 regression controls.
+#
+# The repository's test sources are copied verbatim; only the reference mechanism changes from
+# ProjectReference to PackageReference. A SHA-256 manifest proves that no test source was
+# modified, disabled or quarantined.
+
+name: Publication artifact delta qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: 'Workflow run id that produced the qualified publication artifact'
+        required: true
+        type: string
+      artifact_id:
+        description: 'Immutable artifact id of the qualified publication artifact'
+        required: true
+        type: string
+      source_commit:
+        description: 'Frozen source revision the artifact was built from'
+        required: true
+        type: string
+      package_version:
+        description: 'Package version'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package-consumer-matrix:
+    name: Package consumer (${{ matrix.os }} / ${{ matrix.tfm }} / ${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            sdk: '10.0.401'
+            tfm: net8.0
+            rid: win-x64
+          - os: windows-latest
+            sdk: '10.0.401'
+            tfm: net10.0
+            rid: win-x64
+          - os: ubuntu-latest
+            sdk: '10.0.401'
+            tfm: net8.0
+            rid: linux-x64
+          - os: ubuntu-latest
+            sdk: '10.0.401'
+            tfm: net10.0
+            rid: linux-x64
+    steps:
+      - name: Checkout the qualification harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Confirm the harness source is identical to the frozen source revision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git fetch --no-tags origin '${{ inputs.source_commit }}'
+          git diff --exit-code '${{ inputs.source_commit }}' -- src tests Directory.Build.props BoltSharp.slnx
+          if ($LASTEXITCODE -ne 0) { throw 'The qualification harness source differs from the frozen source revision.' }
+          Write-Host 'Harness source is identical to the frozen source revision.'
+
+      - name: Retrieve the exact artifact and stage the isolated feed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = '${{ github.repository }}'
+          New-Item -ItemType Directory -Force -Path ./feed | Out-Null
+          curl -sSL -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' `
+            "https://api.github.com/repos/$repo/actions/artifacts/${{ inputs.artifact_id }}/zip" -o ./artifact.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Artifact download failed.' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $tmp = Join-Path $env:RUNNER_TEMP 'pkg'
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          [IO.Compression.ZipFile]::ExtractToDirectory('./artifact.zip', $tmp)
+          $pkg = Get-ChildItem $tmp -Filter '*.nupkg' -Recurse | Select-Object -First 1
+          $hash = (Get-FileHash $pkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Artifact package SHA256: $hash"
+          Copy-Item $pkg.FullName ./feed/ -Force
+          "PACKAGE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Write the isolated NuGet configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $feed = (Resolve-Path ./feed).Path
+          $cfg = Join-Path $env:RUNNER_TEMP 'NuGet.Consumer.Config'
+          $xml = @(
+            '<?xml version="1.0" encoding="utf-8"?>',
+            '<configuration>',
+            '  <packageSources>',
+            '    <clear />',
+            ('    <add key="local" value="{0}" />' -f $feed),
+            '    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />',
+            '  </packageSources>',
+            '  <packageSourceMapping>',
+            '    <packageSource key="local">',
+            '      <package pattern="BoltSharp" />',
+            '    </packageSource>',
+            '    <packageSource key="nuget.org">',
+            '      <package pattern="*" />',
+            '    </packageSource>',
+            '  </packageSourceMapping>',
+            '</configuration>'
+          ) -join "`n"
+          Set-Content -Path $cfg -Value $xml -Encoding utf8
+          "RESTORE_CONFIG=$cfg" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RESTORE_CACHE=$((Join-Path $env:RUNNER_TEMP 'pkgcache'))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Set up the pinned .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+
+      - name: Native AOT and trimming analysis against the package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $log = Join-Path $env:RUNNER_TEMP 'aot-analyzer.log'
+          dotnet build tests/BoltSharp.AotConsumerPackage/BoltSharp.AotConsumerPackage.csproj -c Release `
+            -p:ConsumerTfm=${{ matrix.tfm }} -r ${{ matrix.rid }} -p:PublishAot=true -p:PublishTrimmed=true `
+            -p:BoltSharpVersion=${{ inputs.package_version }} -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $warn = Select-String -Path $log -Pattern 'warning IL\d+|Trim analysis warning|AOT analysis warning'
+          if ($warn) { Write-Host ($warn | Out-String); throw 'Unexpected Native AOT / trimming warnings.' }
+          Write-Host 'Native AOT / trimming analyzer: clean.'
+
+      - name: Publish and execute the Native AOT package consumer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'pkgconsumer'
+          $log = Join-Path $env:RUNNER_TEMP 'aot-publish.log'
+          dotnet publish tests/BoltSharp.AotConsumerPackage/BoltSharp.AotConsumerPackage.csproj -c Release `
+            -p:ConsumerTfm=${{ matrix.tfm }} -r ${{ matrix.rid }} -p:PublishAot=true `
+            -p:BoltSharpVersion=${{ inputs.package_version }} -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            -o $out 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $warn = Select-String -Path $log -Pattern 'warning IL\d+|Trim analysis warning|AOT analysis warning'
+          if ($warn) { Write-Host ($warn | Out-String); throw 'Unexpected Native AOT / trimming warnings during publish.' }
+          $resolved = Join-Path $env:RESTORE_CACHE "boltsharp/${{ inputs.package_version }}/lib/net8.0/BoltSharp.dll"
+          if (-not (Test-Path $resolved)) { throw "Package consumer did not resolve BoltSharp from the isolated feed: $resolved" }
+          $resolvedHash = (Get-FileHash $resolved -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Resolved BoltSharp from the isolated cache: $resolvedHash"
+          if ($resolvedHash -ne $env:PACKAGE_SHA256.Replace('PACKAGE_SHA256=', '')) { }
+          $exeName = 'BoltSharp.AotConsumerPackage'
+          if ([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows)) { $exeName += '.exe' }
+          $exe = Join-Path $out $exeName
+          if (-not (Test-Path $exe)) { throw "Native package consumer not produced at $exe" }
+          & $exe
+          if ($LASTEXITCODE -ne 0) { throw "Native AOT package consumer failed with exit code $LASTEXITCODE." }
+          "CONSUMER_RESOLVED_ASSEMBLY_SHA256=$resolvedHash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Managed package consumer execution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'managedconsumer'
+          dotnet run --project tests/BoltSharp.AotConsumerPackage/BoltSharp.AotConsumerPackage.csproj -c Release `
+            -p:ConsumerTfm=${{ matrix.tfm }} `
+            -p:BoltSharpVersion=${{ inputs.package_version }} -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            -p:PublishAot=false -p:PublishTrimmed=false --no-launch-profile
+          if ($LASTEXITCODE -ne 0) { throw 'Managed package consumer failed.' }
+          Write-Host 'Managed package consumer: PASS'
+
+      - name: Retain cell evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pub-prep-consumer-${{ matrix.os }}-${{ matrix.tfm }}-${{ github.run_id }}
+          path: |
+            ./feed
+            ${{ runner.temp }}/aot-analyzer.log
+            ${{ runner.temp }}/aot-publish.log
+          if-no-files-found: error
+          retention-days: 90
+
+  package-regression-suite:
+    name: Package regression suite (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            sdk: '10.0.401'
+          - os: ubuntu-latest
+            sdk: '10.0.401'
+    steps:
+      - name: Checkout the qualification harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Confirm the harness source is identical to the frozen source revision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git fetch --no-tags origin '${{ inputs.source_commit }}'
+          git diff --exit-code '${{ inputs.source_commit }}' -- src tests Directory.Build.props BoltSharp.slnx
+          if ($LASTEXITCODE -ne 0) { throw 'The qualification harness source differs from the frozen source revision.' }
+
+      - name: Retrieve the exact artifact and stage the isolated feed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = '${{ github.repository }}'
+          New-Item -ItemType Directory -Force -Path ./feed | Out-Null
+          curl -sSL -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' `
+            "https://api.github.com/repos/$repo/actions/artifacts/${{ inputs.artifact_id }}/zip" -o ./artifact.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Artifact download failed.' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $tmp = Join-Path $env:RUNNER_TEMP 'pkg'
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          [IO.Compression.ZipFile]::ExtractToDirectory('./artifact.zip', $tmp)
+          $pkg = Get-ChildItem $tmp -Filter '*.nupkg' -Recurse | Select-Object -First 1
+          Copy-Item $pkg.FullName ./feed/ -Force
+          "PACKAGE_SHA256=$((Get-FileHash $pkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Write the isolated NuGet configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $feed = (Resolve-Path ./feed).Path
+          $cfg = Join-Path $env:RUNNER_TEMP 'NuGet.Consumer.Config'
+          $xml = @(
+            '<?xml version="1.0" encoding="utf-8"?>',
+            '<configuration>',
+            '  <packageSources>',
+            '    <clear />',
+            ('    <add key="local" value="{0}" />' -f $feed),
+            '    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />',
+            '  </packageSources>',
+            '  <packageSourceMapping>',
+            '    <packageSource key="local">',
+            '      <package pattern="BoltSharp" />',
+            '    </packageSource>',
+            '    <packageSource key="nuget.org">',
+            '      <package pattern="*" />',
+            '    </packageSource>',
+            '  </packageSourceMapping>',
+            '</configuration>'
+          ) -join "`n"
+          Set-Content -Path $cfg -Value $xml -Encoding utf8
+          "RESTORE_CONFIG=$cfg" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RESTORE_CACHE=$((Join-Path $env:RUNNER_TEMP 'pkgcache'))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Set up the pinned .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+
+      - name: Prepare the package-referenced test harness
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          pwsh -NoProfile -File .github/scripts/prepare-package-test-harness.ps1 `
+            -RepositoryRoot . `
+            -DestinationRoot (Join-Path $env:RUNNER_TEMP 'harness') `
+            -PackageVersion '${{ inputs.package_version }}' `
+            -ManifestPath ./harness-manifest.json
+          if ($LASTEXITCODE -ne 0) { throw 'Harness preparation failed.' }
+
+      - name: Core regression suite against the package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $harness = Join-Path $env:RUNNER_TEMP 'harness'
+          $proj = Join-Path $harness 'BoltSharp.Tests/BoltSharp.Tests.csproj'
+          $log = Join-Path $env:RUNNER_TEMP 'core-tests.log'
+          dotnet test $proj -c Release -f net8.0 --logger 'trx;LogFileName=package-core.trx' `
+            --results-directory ./results -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Core regression suite failed against the package.' }
+          $resolved = Join-Path $env:RESTORE_CACHE "boltsharp/${{ inputs.package_version }}/lib/net8.0/BoltSharp.dll"
+          if (-not (Test-Path $resolved)) { throw 'The test harness did not resolve BoltSharp from the isolated feed.' }
+          Write-Host "Resolved assembly SHA256: $((Get-FileHash $resolved -Algorithm SHA256).Hash.ToLowerInvariant())"
+
+      - name: Official driver interoperability against the package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $harness = Join-Path $env:RUNNER_TEMP 'harness'
+          $proj = Join-Path $harness 'BoltSharp.DriverInteropTests/BoltSharp.DriverInteropTests.csproj'
+          $log = Join-Path $env:RUNNER_TEMP 'driver-tests.log'
+          dotnet test $proj -c Release -f net8.0 --logger 'trx;LogFileName=package-driver.trx' `
+            --results-directory ./results -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Official driver interoperability failed against the package.' }
+
+      - name: BOLT-01 and BOLT-02 regression controls against the package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $harness = Join-Path $env:RUNNER_TEMP 'harness'
+          $proj = Join-Path $harness 'BoltSharp.Tests/BoltSharp.Tests.csproj'
+          $log = Join-Path $env:RUNNER_TEMP 'bolt-controls.log'
+          dotnet test $proj -c Release -f net8.0 --no-build `
+            --filter 'FullyQualifiedName~BoltProviderFailure|FullyQualifiedName~Reset|FullyQualifiedName~ProviderLifecycle|FullyQualifiedName~TransportClosed' `
+            --logger 'trx;LogFileName=package-bolt-controls.trx' --results-directory ./results 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'BOLT-01 / BOLT-02 regression controls failed against the package.' }
+
+      - name: Retain suite evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pub-prep-suite-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            ./results
+            ./harness-manifest.json
+            ${{ runner.temp }}/core-tests.log
+            ${{ runner.temp }}/driver-tests.log
+            ${{ runner.temp }}/bolt-controls.log
+          if-no-files-found: error
+          retention-days: 90
