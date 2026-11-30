@@ -217,8 +217,17 @@ jobs:
 
       - name: Write the build provenance record
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
+          # The workflow file is not part of the frozen source checkout, so its committed bytes
+          # are read from the API at the ref that actually executed this workflow.
+          $wfPath = '.github/workflows/pub-prep-artifact.yml'
+          $wfB64 = gh api "repos/${{ github.repository }}/contents/$wfPath`?ref=${{ github.workflow_sha }}" --jq '.content'
+          $wfBytes = [Convert]::FromBase64String(($wfB64 -join ''))
+          $wfHash = [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData($wfBytes)).Replace('-', '').ToLowerInvariant()
+          Write-Host "Workflow file SHA256: $wfHash"
           $provenance = [ordered]@{
             schema = 'boltsharp.publication.artifact-provenance/v1'
             sourceCommit = $env:SOURCE_COMMIT
@@ -242,7 +251,8 @@ jobs:
             buildRunnerImage = 'ubuntu-latest'
             buildRunnerOs = 'Linux'
             buildWorkflow = '.github/workflows/pub-prep-artifact.yml'
-            buildWorkflowSha256 = (Get-FileHash '.github/workflows/pub-prep-artifact.yml' -Algorithm SHA256).Hash.ToLowerInvariant()
+            buildWorkflowSha256 = $wfHash
+            buildWorkflowCommit = '${{ github.workflow_sha }}'
             packCommand = 'dotnet pack src/BoltSharp/BoltSharp.csproj -c Release -o ./artifacts -p:IncludeSymbols=false'
             securityScanResult = $env:SECURITY_SCAN_RESULT
             symbolPackageIncluded = $false
