@@ -50,11 +50,17 @@ function Add-Control([string]$id, [string]$description, [string]$expected, [bool
 
 function Invoke-Child([string]$childArgs, [string]$label) {
     # Start-Process is used instead of a direct call so that the child's exit code can be observed
-    # without the child's stderr becoming a terminating error in this driver.
+    # without the child's stderr becoming a terminating error in this driver. The gate control
+    # matrix runs on both Windows hosted runners (only 'powershell' may exist) and Linux hosted
+    # runners (only 'pwsh' exists), so select whichever shell is available.
+    $shell = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { 'powershell' }
     $stdout = Join-Path $WorkDirectory "$label.out"
     $stderr = Join-Path $WorkDirectory "$label.err"
-    $proc = Start-Process -FilePath 'powershell' -ArgumentList $childArgs -Wait -PassThru -NoNewWindow `
+    $proc = Start-Process -FilePath $shell -ArgumentList $childArgs -Wait -PassThru -NoNewWindow `
         -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    # Touching Handle caches the native handle; without it Windows PowerShell 5.1 does not
+    # expose a readable ExitCode and a completed child would be reported with an unknown code.
+    $null = $proc.Handle
     return $proc.ExitCode
 }
 

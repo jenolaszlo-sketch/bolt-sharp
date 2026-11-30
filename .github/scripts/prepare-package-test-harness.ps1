@@ -38,6 +38,23 @@ $projects = @($ProjectFilter -split '\|' | Where-Object { $_ })
 $copied = New-Object System.Collections.ArrayList
 $rewritten = New-Object System.Collections.ArrayList
 
+# The copied test projects take their TargetFramework (and the shared compiler settings) from
+# the repository-root Directory.Build.props. The harness lives outside the repository, so
+# without this copy MSBuild finds no Directory.Build.props above the copied projects and the
+# build fails with NETSDK1241 (TargetFramework is empty). Copy it verbatim to the harness root
+# and record it in the manifest like any other copied file.
+$buildProps = Join-Path $RepositoryRoot 'Directory.Build.props'
+if (-not (Test-Path -LiteralPath $buildProps)) { throw "Directory.Build.props not found: $buildProps" }
+New-Item -ItemType Directory -Force -Path $DestinationRoot | Out-Null
+$buildPropsTarget = Join-Path $DestinationRoot 'Directory.Build.props'
+Copy-Item -LiteralPath $buildProps -Destination $buildPropsTarget -Force
+[void]$copied.Add([ordered]@{
+    project = '(root)'
+    relativePath = 'Directory.Build.props'
+    sourceSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $buildProps).Hash.ToLowerInvariant()
+    copySha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $buildPropsTarget).Hash.ToLowerInvariant()
+})
+
 foreach ($name in $projects) {
     $sourceDir = Join-Path $RepositoryRoot "tests\$name"
     if (-not (Test-Path -LiteralPath $sourceDir)) { throw "Test project not found: $sourceDir" }
