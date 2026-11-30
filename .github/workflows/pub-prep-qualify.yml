@@ -1,4 +1,4 @@
-# Independently qualifies the exact publication artifact through actual package references.
+﻿# Independently qualifies the exact publication artifact through actual package references.
 #
 # This workflow does not build the package and does not publish anything. It consumes the accepted
 # artifact by its immutable artifact id, resolves BoltSharp from an isolated local feed with a
@@ -12,23 +12,31 @@
 name: Publication artifact delta qualification
 
 on:
+  # The push trigger exists so this staged workflow can be exercised on its staging branch
+  # without merging workflow files into main, which is not authorized. The artifact is bound by
+  # its immutable id through publication/prep-artifact-custody.json.
+  push:
+    branches: [codex/pub-prep-01]
+    paths:
+      - '.github/workflows/pub-prep-qualify.yml'
+      - 'publication/prep-artifact-custody.json'
   workflow_dispatch:
     inputs:
       artifact_run_id:
         description: 'Workflow run id that produced the qualified publication artifact'
-        required: true
+        required: false
         type: string
       artifact_id:
         description: 'Immutable artifact id of the qualified publication artifact'
-        required: true
+        required: false
         type: string
       source_commit:
         description: 'Frozen source revision the artifact was built from'
-        required: true
+        required: false
         type: string
       package_version:
         description: 'Package version'
-        required: true
+        required: false
         type: string
 
 permissions:
@@ -38,6 +46,8 @@ jobs:
   package-consumer-matrix:
     name: Package consumer (${{ matrix.os }} / ${{ matrix.tfm }} / ${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -64,12 +74,41 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Load the immutable artifact custody binding
+        shell: pwsh
+        env:
+          INPUT_ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
+          INPUT_ARTIFACT_ID: ${{ inputs.artifact_id }}
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'publication/prep-artifact-custody.json'
+          if (-not (Test-Path -LiteralPath $path)) { throw "Custody binding '$path' is missing." }
+          $c = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+          if ($c.schema -ne 'boltsharp.publication.artifact-custody/v1') { throw "Unexpected custody schema '$($c.schema)'." }
+          $artifactRunId = if ($env:INPUT_ARTIFACT_RUN_ID) { $env:INPUT_ARTIFACT_RUN_ID.Trim() } else { "$($c.artifactRunId)" }
+          $artifactId = if ($env:INPUT_ARTIFACT_ID) { $env:INPUT_ARTIFACT_ID.Trim() } else { "$($c.artifactId)" }
+          $sourceCommit = if ($env:INPUT_SOURCE_COMMIT) { $env:INPUT_SOURCE_COMMIT.Trim() } else { "$($c.sourceCommit)" }
+          $packageVersion = if ($env:INPUT_PACKAGE_VERSION) { $env:INPUT_PACKAGE_VERSION.Trim() } else { "$($c.packageVersion)" }
+          Write-Host "ARTIFACT_ID=$artifactId source=$sourceCommit version=$packageVersion"
+          $expectedPackageSha256 = "$($c.packageSha256)".ToLowerInvariant()
+          $expectedAssemblySha256 = "$($c.assemblySha256)".ToLowerInvariant()
+          Write-Host "EXPECTED_PACKAGE_SHA256=$expectedPackageSha256"
+          Write-Host "EXPECTED_ASSEMBLY_SHA256=$expectedAssemblySha256"
+          "ARTIFACT_RUN_ID=$artifactRunId" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARTIFACT_ID=$artifactId" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SOURCE_COMMIT=$sourceCommit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PACKAGE_VERSION=$packageVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EXPECTED_PACKAGE_SHA256=$expectedPackageSha256" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EXPECTED_ASSEMBLY_SHA256=$expectedAssemblySha256" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Confirm the harness source is identical to the frozen source revision
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          git fetch --no-tags origin '${{ inputs.source_commit }}'
-          git diff --exit-code '${{ inputs.source_commit }}' -- src tests Directory.Build.props BoltSharp.slnx
+          git fetch --no-tags origin '$env:SOURCE_COMMIT'
+          git diff --exit-code '$env:SOURCE_COMMIT' -- src tests Directory.Build.props BoltSharp.slnx
           if ($LASTEXITCODE -ne 0) { throw 'The qualification harness source differs from the frozen source revision.' }
           Write-Host 'Harness source is identical to the frozen source revision.'
 
@@ -80,7 +119,7 @@ jobs:
           $repo = '${{ github.repository }}'
           New-Item -ItemType Directory -Force -Path ./feed | Out-Null
           curl -sSL -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' `
-            "https://api.github.com/repos/$repo/actions/artifacts/${{ inputs.artifact_id }}/zip" -o ./artifact.zip
+            "https://api.github.com/repos/$repo/actions/artifacts/$env:ARTIFACT_ID/zip" -o ./artifact.zip
           if ($LASTEXITCODE -ne 0) { throw 'Artifact download failed.' }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $tmp = Join-Path $env:RUNNER_TEMP 'pkg'
@@ -89,8 +128,19 @@ jobs:
           $pkg = Get-ChildItem $tmp -Filter '*.nupkg' -Recurse | Select-Object -First 1
           $hash = (Get-FileHash $pkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Artifact package SHA256: $hash"
+          if ($hash -ne $env:EXPECTED_PACKAGE_SHA256) {
+            throw "Artifact package digest $hash does not match the authorized $env:EXPECTED_PACKAGE_SHA256."
+          }
+          $dll = Join-Path $tmp 'lib/net8.0/BoltSharp.dll'
+          if (-not (Test-Path -LiteralPath $dll)) { throw 'The artifact does not contain lib/net8.0/BoltSharp.dll.' }
+          $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Artifact assembly SHA256: $dllHash"
+          if ($dllHash -ne $env:EXPECTED_ASSEMBLY_SHA256) {
+            throw "Artifact assembly digest $dllHash does not match the authorized $env:EXPECTED_ASSEMBLY_SHA256."
+          }
           Copy-Item $pkg.FullName ./feed/ -Force
           "PACKAGE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ASSEMBLY_SHA256=$dllHash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Write the isolated NuGet configuration
         shell: pwsh
@@ -132,7 +182,7 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP 'aot-analyzer.log'
           dotnet build tests/BoltSharp.AotConsumerPackage/BoltSharp.AotConsumerPackage.csproj -c Release `
             -p:ConsumerTfm=${{ matrix.tfm }} -r ${{ matrix.rid }} -p:PublishAot=true -p:PublishTrimmed=true `
-            -p:BoltSharpVersion=${{ inputs.package_version }} -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            -p:BoltSharpVersion=$env:PACKAGE_VERSION -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
             2>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $warn = Select-String -Path $log -Pattern 'warning IL\d+|Trim analysis warning|AOT analysis warning'
@@ -147,16 +197,18 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP 'aot-publish.log'
           dotnet publish tests/BoltSharp.AotConsumerPackage/BoltSharp.AotConsumerPackage.csproj -c Release `
             -p:ConsumerTfm=${{ matrix.tfm }} -r ${{ matrix.rid }} -p:PublishAot=true `
-            -p:BoltSharpVersion=${{ inputs.package_version }} -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            -p:BoltSharpVersion=$env:PACKAGE_VERSION -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
             -o $out 2>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $warn = Select-String -Path $log -Pattern 'warning IL\d+|Trim analysis warning|AOT analysis warning'
           if ($warn) { Write-Host ($warn | Out-String); throw 'Unexpected Native AOT / trimming warnings during publish.' }
-          $resolved = Join-Path $env:RESTORE_CACHE "boltsharp/${{ inputs.package_version }}/lib/net8.0/BoltSharp.dll"
+          $resolved = Join-Path $env:RESTORE_CACHE "boltsharp/$env:PACKAGE_VERSION/lib/net8.0/BoltSharp.dll"
           if (-not (Test-Path $resolved)) { throw "Package consumer did not resolve BoltSharp from the isolated feed: $resolved" }
           $resolvedHash = (Get-FileHash $resolved -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Resolved BoltSharp from the isolated cache: $resolvedHash"
-          if ($resolvedHash -ne $env:PACKAGE_SHA256.Replace('PACKAGE_SHA256=', '')) { }
+          if ($resolvedHash -ne $env:ASSEMBLY_SHA256) {
+            throw "Resolved assembly digest $resolvedHash does not match the authorized assembly digest $env:ASSEMBLY_SHA256."
+          }
           $exeName = 'BoltSharp.AotConsumerPackage'
           if ([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows)) { $exeName += '.exe' }
           $exe = Join-Path $out $exeName
@@ -172,7 +224,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'managedconsumer'
           dotnet run --project tests/BoltSharp.AotConsumerPackage/BoltSharp.AotConsumerPackage.csproj -c Release `
             -p:ConsumerTfm=${{ matrix.tfm }} `
-            -p:BoltSharpVersion=${{ inputs.package_version }} -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
+            -p:BoltSharpVersion=$env:PACKAGE_VERSION -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
             -p:PublishAot=false -p:PublishTrimmed=false --no-launch-profile
           if ($LASTEXITCODE -ne 0) { throw 'Managed package consumer failed.' }
           Write-Host 'Managed package consumer: PASS'
@@ -192,6 +244,8 @@ jobs:
   package-regression-suite:
     name: Package regression suite (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -206,12 +260,41 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Load the immutable artifact custody binding
+        shell: pwsh
+        env:
+          INPUT_ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
+          INPUT_ARTIFACT_ID: ${{ inputs.artifact_id }}
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'publication/prep-artifact-custody.json'
+          if (-not (Test-Path -LiteralPath $path)) { throw "Custody binding '$path' is missing." }
+          $c = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+          if ($c.schema -ne 'boltsharp.publication.artifact-custody/v1') { throw "Unexpected custody schema '$($c.schema)'." }
+          $artifactRunId = if ($env:INPUT_ARTIFACT_RUN_ID) { $env:INPUT_ARTIFACT_RUN_ID.Trim() } else { "$($c.artifactRunId)" }
+          $artifactId = if ($env:INPUT_ARTIFACT_ID) { $env:INPUT_ARTIFACT_ID.Trim() } else { "$($c.artifactId)" }
+          $sourceCommit = if ($env:INPUT_SOURCE_COMMIT) { $env:INPUT_SOURCE_COMMIT.Trim() } else { "$($c.sourceCommit)" }
+          $packageVersion = if ($env:INPUT_PACKAGE_VERSION) { $env:INPUT_PACKAGE_VERSION.Trim() } else { "$($c.packageVersion)" }
+          Write-Host "ARTIFACT_ID=$artifactId source=$sourceCommit version=$packageVersion"
+          $expectedPackageSha256 = "$($c.packageSha256)".ToLowerInvariant()
+          $expectedAssemblySha256 = "$($c.assemblySha256)".ToLowerInvariant()
+          Write-Host "EXPECTED_PACKAGE_SHA256=$expectedPackageSha256"
+          Write-Host "EXPECTED_ASSEMBLY_SHA256=$expectedAssemblySha256"
+          "ARTIFACT_RUN_ID=$artifactRunId" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARTIFACT_ID=$artifactId" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SOURCE_COMMIT=$sourceCommit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PACKAGE_VERSION=$packageVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EXPECTED_PACKAGE_SHA256=$expectedPackageSha256" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EXPECTED_ASSEMBLY_SHA256=$expectedAssemblySha256" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Confirm the harness source is identical to the frozen source revision
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          git fetch --no-tags origin '${{ inputs.source_commit }}'
-          git diff --exit-code '${{ inputs.source_commit }}' -- src tests Directory.Build.props BoltSharp.slnx
+          git fetch --no-tags origin '$env:SOURCE_COMMIT'
+          git diff --exit-code '$env:SOURCE_COMMIT' -- src tests Directory.Build.props BoltSharp.slnx
           if ($LASTEXITCODE -ne 0) { throw 'The qualification harness source differs from the frozen source revision.' }
 
       - name: Retrieve the exact artifact and stage the isolated feed
@@ -221,7 +304,7 @@ jobs:
           $repo = '${{ github.repository }}'
           New-Item -ItemType Directory -Force -Path ./feed | Out-Null
           curl -sSL -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' `
-            "https://api.github.com/repos/$repo/actions/artifacts/${{ inputs.artifact_id }}/zip" -o ./artifact.zip
+            "https://api.github.com/repos/$repo/actions/artifacts/$env:ARTIFACT_ID/zip" -o ./artifact.zip
           if ($LASTEXITCODE -ne 0) { throw 'Artifact download failed.' }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $tmp = Join-Path $env:RUNNER_TEMP 'pkg'
@@ -271,7 +354,7 @@ jobs:
           pwsh -NoProfile -File .github/scripts/prepare-package-test-harness.ps1 `
             -RepositoryRoot . `
             -DestinationRoot (Join-Path $env:RUNNER_TEMP 'harness') `
-            -PackageVersion '${{ inputs.package_version }}' `
+            -PackageVersion '$env:PACKAGE_VERSION' `
             -ManifestPath ./harness-manifest.json
           if ($LASTEXITCODE -ne 0) { throw 'Harness preparation failed.' }
 
@@ -286,7 +369,7 @@ jobs:
             --results-directory ./results -p:RestoreConfigFile=$env:RESTORE_CONFIG -p:RestorePackagesPath=$env:RESTORE_CACHE `
             2>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) { throw 'Core regression suite failed against the package.' }
-          $resolved = Join-Path $env:RESTORE_CACHE "boltsharp/${{ inputs.package_version }}/lib/net8.0/BoltSharp.dll"
+          $resolved = Join-Path $env:RESTORE_CACHE "boltsharp/$env:PACKAGE_VERSION/lib/net8.0/BoltSharp.dll"
           if (-not (Test-Path $resolved)) { throw 'The test harness did not resolve BoltSharp from the isolated feed.' }
           Write-Host "Resolved assembly SHA256: $((Get-FileHash $resolved -Algorithm SHA256).Hash.ToLowerInvariant())"
 

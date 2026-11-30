@@ -13,31 +13,40 @@
 name: Publication gate qualification
 
 on:
+  # The push trigger exists so this staged workflow can be exercised on its staging branch
+  # without merging workflow files into main, which is not authorized. The artifact is bound by
+  # its immutable id through publication/prep-artifact-custody.json; it is never selected by a
+  # latest-run query or by a mutable artifact name.
+  push:
+    branches: [codex/pub-prep-01]
+    paths:
+      - '.github/workflows/pub-gate-verify.yml'
+      - 'publication/prep-artifact-custody.json'
   workflow_dispatch:
     inputs:
       artifact_run_id:
         description: 'Workflow run id that produced the qualified publication artifact'
-        required: true
+        required: false
         type: string
       artifact_id:
         description: 'Immutable artifact id of the qualified publication artifact'
-        required: true
+        required: false
         type: string
       package_sha256:
         description: 'Expected SHA-256 of the package'
-        required: true
+        required: false
         type: string
       package_version:
         description: 'Package version'
-        required: true
+        required: false
         type: string
       source_commit:
         description: 'Frozen source revision the artifact was built from'
-        required: true
+        required: false
         type: string
       release_tag:
         description: 'Intended release tag'
-        required: true
+        required: false
         type: string
 
 permissions:
@@ -52,17 +61,45 @@ jobs:
       actions: read
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
-      ARTIFACT_ID: ${{ inputs.artifact_id }}
-      EXPECTED_PACKAGE_SHA256: ${{ inputs.package_sha256 }}
-      PACKAGE_VERSION: ${{ inputs.package_version }}
-      SOURCE_COMMIT: ${{ inputs.source_commit }}
-      RELEASE_TAG: ${{ inputs.release_tag }}
     steps:
       - name: Checkout the qualification harness
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+
+      - name: Load the immutable artifact custody binding
+        shell: pwsh
+        env:
+          INPUT_ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
+          INPUT_ARTIFACT_ID: ${{ inputs.artifact_id }}
+          INPUT_PACKAGE_SHA256: ${{ inputs.package_sha256 }}
+          INPUT_PACKAGE_VERSION: ${{ inputs.package_version }}
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'publication/prep-artifact-custody.json'
+          if (-not (Test-Path -LiteralPath $path)) { throw "Custody binding '$path' is missing." }
+          $c = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+          if ($c.schema -ne 'boltsharp.publication.artifact-custody/v1') { throw "Unexpected custody schema '$($c.schema)'." }
+          $artifactRunId = if ($env:INPUT_ARTIFACT_RUN_ID) { $env:INPUT_ARTIFACT_RUN_ID.Trim() } else { "$($c.artifactRunId)" }
+          $artifactId = if ($env:INPUT_ARTIFACT_ID) { $env:INPUT_ARTIFACT_ID.Trim() } else { "$($c.artifactId)" }
+          $packageSha256 = if ($env:INPUT_PACKAGE_SHA256) { $env:INPUT_PACKAGE_SHA256.Trim().ToLowerInvariant() } else { "$($c.packageSha256)".ToLowerInvariant() }
+          $packageVersion = if ($env:INPUT_PACKAGE_VERSION) { $env:INPUT_PACKAGE_VERSION.Trim() } else { "$($c.packageVersion)" }
+          $sourceCommit = if ($env:INPUT_SOURCE_COMMIT) { $env:INPUT_SOURCE_COMMIT.Trim() } else { "$($c.sourceCommit)" }
+          $releaseTag = if ($env:INPUT_RELEASE_TAG) { $env:INPUT_RELEASE_TAG.Trim() } else { "$($c.releaseTag)" }
+          Write-Host "ARTIFACT_RUN_ID=$artifactRunId"
+          Write-Host "ARTIFACT_ID=$artifactId"
+          Write-Host "EXPECTED_PACKAGE_SHA256=$packageSha256"
+          Write-Host "PACKAGE_VERSION=$packageVersion"
+          Write-Host "SOURCE_COMMIT=$sourceCommit"
+          Write-Host "RELEASE_TAG=$releaseTag"
+          "ARTIFACT_RUN_ID=$artifactRunId" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARTIFACT_ID=$artifactId" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EXPECTED_PACKAGE_SHA256=$packageSha256" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PACKAGE_VERSION=$packageVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SOURCE_COMMIT=$sourceCommit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RELEASE_TAG=$releaseTag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Retrieve the qualified artifact by immutable artifact id
         shell: pwsh
