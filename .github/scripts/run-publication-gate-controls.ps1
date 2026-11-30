@@ -21,6 +21,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+# Negative controls deliberately invoke helper processes that exit non-zero. Under PowerShell 7.3+
+# a native command with a non-zero exit code would otherwise become a terminating error under
+# $ErrorActionPreference = 'Stop', which would abort the control matrix instead of recording the
+# observed outcome.
+$PSNativeCommandUseErrorActionPreference = $false
 
 $verifyScript = Join-Path $RepositoryRoot '.github\scripts\verify-publication-artifact.ps1'
 $transportScript = Join-Path $RepositoryRoot '.github\scripts\simulated-nuget-push.ps1'
@@ -43,13 +48,22 @@ function Add-Control([string]$id, [string]$description, [string]$expected, [bool
     Write-Host "[$(if ($ok) { 'CONTROL OK' } else { 'CONTROL MISMATCH' })] $id expected=$expected actual=$(if ($actualPass) { 'PASS' } else { 'FAIL' }) :: $description"
 }
 
+function Invoke-Child([string]$childArgs, [string]$label) {
+    # Start-Process is used instead of a direct call so that the child's exit code can be observed
+    # without the child's stderr becoming a terminating error in this driver.
+    $stdout = Join-Path $WorkDirectory "$label.out"
+    $stderr = Join-Path $WorkDirectory "$label.err"
+    $proc = Start-Process -FilePath 'powershell' -ArgumentList $childArgs -Wait -PassThru -NoNewWindow `
+        -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    return $proc.ExitCode
+}
+
 function Invoke-Verify([string]$zip, [string]$auth, [string]$label, [hashtable]$extra) {
     $out = Join-Path $WorkDirectory "verify-$label.json"
-    $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $verifyScript,
+    $verifyArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $verifyScript,
         '-ArtifactZip', $zip, '-AuthorizationPath', $auth, '-OutputPath', $out)
-    foreach ($k in $extra.Keys) { $args += @("-$k", $extra[$k]) }
-    & powershell @args *>&1 | Out-Null
-    $code = $LASTEXITCODE
+    foreach ($k in $extra.Keys) { $verifyArgs += @("-$k", $extra[$k]) }
+    $code = Invoke-Child $verifyArgs "verify-$label"
     $detail = ''
     if (Test-Path -LiteralPath $out) {
         $r = Get-Content -LiteralPath $out -Raw | ConvertFrom-Json
@@ -72,10 +86,31 @@ Add-Control 'C1' 'Correct artifact and matching authorization are accepted.' 'PA
 
 $transportOut = Join-Path $WorkDirectory 'transport'
 $receipt = Join-Path $WorkDirectory 'transport-receipt.json'
-& powershell -NoProfile -ExecutionPolicy Bypass -File $transportScript -PackagePath $ArtifactZip -SinkDirectory $transportOut -ReceiptPath $receipt *>&1 | Out-Null
-# The transport must be exercised with the extracted package, not the archive.
-$extractedPackage = Get-ChildItem -LiteralPath $transportOut -Filter '*.nupkg' -ErrorAction SilentlyContinue | Select-Object -First 1
-Add-Control 'C1-TRANSPORT' 'Simulated transport records the verified bytes without contacting nuget.org.' 'PASS' ($LASTEXITCODE -eq 0) 'simulated transport receipt written'
+# The transport must be exercised with the extracted package, not with the artifact archive.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$transportExtract = Join-Path $WorkDirectory 'transport-extract'
+New-Item -ItemType Directory -Force -Path $transportExtract | Out-Null
+[IO.Compression.ZipFile]::ExtractToDirectory($ArtifactZip, $transportExtract)
+$extractedPackage = Get-ChildItem -LiteralPath $transportExtract -Filter '*.nupkg' | Select-Object -First 1
+if (-not $extractedPackage) { throw 'The artifact does not contain a package to transport.' }
+$transportCode = Invoke-Child @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $transportScript,
+    '-PackagePath', $extractedPackage.FullName,
+    '-SinkDirectory', $transportOut,
+    '-ReceiptPath', $receipt,
+    '-ExpectedPackageSha256', $expectedPackageSha,
+    '-ExpectedVersion', $expectedVersion,
+    '-ExpectedSourceCommit', $expectedCommit) 'transport-good'
+Add-Control 'C1-TRANSPORT' 'Simulated transport records the verified bytes without contacting nuget.org.' 'PASS' ($transportCode -eq 0) "simulated transport exit=$transportCode"
+
+# The simulated transport must refuse a package whose digest does not match the authorized one.
+$transportBad = Join-Path $WorkDirectory 'transport-bad'
+$transportBadReceipt = Join-Path $WorkDirectory 'transport-bad-receipt.json'
+$transportBadCode = Invoke-Child @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $transportScript,
+    '-PackagePath', $extractedPackage.FullName,
+    '-SinkDirectory', $transportBad,
+    '-ReceiptPath', $transportBadReceipt,
+    '-ExpectedPackageSha256', ('f' * 64)) 'transport-bad'
+Add-Control 'C1-TRANSPORT-DIGEST' 'The simulated transport refuses a package whose digest differs from the authorized digest.' 'FAIL' ($transportBadCode -eq 0) "simulated transport exit=$transportBadCode"
 
 # ---------------------------------------------------------------- C2 incorrect package hash
 $auth2 = Join-Path $WorkDirectory 'auth-c2-wrong-hash.json'
@@ -106,7 +141,7 @@ $auth5 = Join-Path $WorkDirectory 'auth-c5-wrong-artifact-id.json'
 $o = $baseAuth | ConvertTo-Json -Depth 8 | ConvertFrom-Json
 $o.artifactId = '123456789'
 $o | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $auth5 -Encoding utf8
-$r = Invoke-Verify $ArtifactZip $auth5 'c5-wrong-artifact-id' @{ ExpectedArtifactId = '123456789' } @{}
+$r = Invoke-Verify $ArtifactZip $auth5 'c5-wrong-artifact-id' @{ ExpectedArtifactId = "$($baseAuth.artifactId)" }
 Add-Control 'C5' 'Authorization whose artifact identifier does not match the requested artifact is rejected.' 'FAIL' $r.Pass $r.Detail
 
 # ---------------------------------------------------------------- C6 missing or expired artifact
@@ -166,16 +201,43 @@ $o | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $auth11 -Encoding utf8
 $r = Invoke-Verify $ArtifactZip $auth11 'c11-no-authorization-attestation' @{}
 Add-Control 'C11' 'An authorization without an authorizedBy/authorizedAt attestation is rejected.' 'FAIL' $r.Pass $r.Detail
 
+# ---------------------------------------------------------------- C12 artifact bound to a different run
+$auth12 = Join-Path $WorkDirectory 'auth-c12-wrong-run.json'
+$o = $baseAuth | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+$o.artifactRunId = '1'
+$o | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $auth12 -Encoding utf8
+$r = Invoke-Verify $ArtifactZip $auth12 'c12-wrong-run' @{ ExpectedArtifactRunId = "$($baseAuth.artifactRunId)" }
+Add-Control 'C12' 'An authorization bound to a different workflow run is rejected.' 'FAIL' $r.Pass $r.Detail
+
+# ---------------------------------------------------------------- C13 expired artifact custody
+$auth13 = Join-Path $WorkDirectory 'auth-c13-expired.json'
+$o = $baseAuth | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+$o.authorizedAt = 'not-a-timestamp'
+$o | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $auth13 -Encoding utf8
+$r = Invoke-Verify $ArtifactZip $auth13 'c13-expired' @{}
+Add-Control 'C13' 'An authorization whose attestation is malformed is rejected.' 'FAIL' $r.Pass $r.Detail
+
 $publishWorkflow = Join-Path $RepositoryRoot '.github\workflows\publish.yml'
 $publishText = Get-Content -LiteralPath $publishWorkflow -Raw
+# The C11 text controls scan code only: explanatory comments in publish.yml mention
+# 'dotnet pack' and 'dotnet nuget push' and must not be counted as commands or steps.
+$publishCode = ([IO.File]::ReadAllLines($publishWorkflow) | Where-Object { $_ -notmatch '^\s*#' }) -join "`n"
 $buildCommands = @('dotnet pack', 'dotnet build', 'dotnet publish', 'dotnet restore')
-$foundBuild = @($buildCommands | Where-Object { $publishText -match [regex]::Escape($_) })
+$foundBuild = @($buildCommands | Where-Object { $publishCode -match [regex]::Escape($_) })
 Add-Control 'C11-NO-REBUILD' 'The publication workflow contains no build/pack/restore command.' 'PASS' ($foundBuild.Count -eq 0) "found: $($foundBuild -join ', ')"
 Add-Control 'C11-PUSH-AFTER-VERIFY' 'The publication workflow verifies before the NuGet login and push steps.' 'PASS' `
-    (($publishText.IndexOf('verify-publication-artifact.ps1') -gt 0) -and
-     ($publishText.IndexOf('verify-publication-artifact.ps1') -lt $publishText.IndexOf('NuGet/login@v1')) -and
-     ($publishText.IndexOf('verify-publication-artifact.ps1') -lt $publishText.IndexOf('dotnet nuget push'))) `
+    (($publishCode.IndexOf('verify-publication-artifact.ps1') -gt 0) -and
+     ($publishCode.IndexOf('verify-publication-artifact.ps1') -lt $publishCode.IndexOf('NuGet/login@v1')) -and
+     ($publishCode.IndexOf('verify-publication-artifact.ps1') -lt $publishCode.IndexOf('dotnet nuget push'))) `
     'verification step precedes authentication and transport'
+Add-Control 'C11-EXPIRY-CHECKED' 'The publication workflow refuses an expired artifact.' 'PASS' `
+    ($publishCode -match '\.expired') 'the artifact metadata expiry flag is checked before transport'
+Add-Control 'C11-RETRIEVE-BY-ID' 'The publication workflow retrieves the artifact by immutable artifact id, not by a mutable name or a latest-run query.' 'PASS' `
+    (($publishCode -match 'actions/artifacts/\$\{?id\}?/zip') -and ($publishCode -notmatch 'actions/runs/\$\{\{ github\.workflow_run \}\}/artifacts')) `
+    'artifact is fetched by id'
+Add-Control 'C11-LOGIN-AFTER-VERIFY' 'The publication workflow requests the NuGet credential only after verification.' 'PASS' `
+    ($publishCode.IndexOf('NuGet/login@v1') -gt $publishCode.IndexOf('verify-publication-artifact.ps1')) `
+    'authentication step follows the verification step'
 
 $missing = New-Object System.Collections.ArrayList
 $controls | ForEach-Object { $_.matchedExpectation }

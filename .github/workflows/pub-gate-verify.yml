@@ -116,13 +116,17 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          # These controls deliberately invoke a helper that exits non-zero. Under PowerShell 7.3+
+          # that would otherwise become a terminating error under $ErrorActionPreference = 'Stop'
+          # and abort the step instead of recording the observed outcome.
+          $PSNativeCommandUseErrorActionPreference = $false
           $repo = '${{ github.repository }}'
           $results = @()
 
           # Control: an artifact id that does not exist must not yield an artifact.
           $bogusId = '999999999999'
           $code = 0
-          gh api "repos/$repo/actions/artifacts/$bogusId" *>&1 | Out-Null
+          & gh api "repos/$repo/actions/artifacts/$bogusId" *>&1 | Out-Null
           $code = $LASTEXITCODE
           $results += [ordered]@{ control = 'download-unknown-artifact-id'; artifactId = $bogusId; exitCode = $code; failedClosed = ($code -ne 0) }
           Write-Host "download-unknown-artifact-id exit=$code"
@@ -130,10 +134,19 @@ jobs:
           # Control: a run id that does not exist must not yield an artifact.
           $bogusRun = '1'
           $code = 0
-          gh api "repos/$repo/actions/runs/$bogusRun/artifacts" *>&1 | Out-Null
+          & gh api "repos/$repo/actions/runs/$bogusRun/artifacts" *>&1 | Out-Null
           $code = $LASTEXITCODE
           $results += [ordered]@{ control = 'download-unknown-run-id'; runId = $bogusRun; exitCode = $code; failedClosed = ($code -ne 0) }
           Write-Host "download-unknown-run-id exit=$code"
+
+          # Control: the authorized artifact id must belong to the authorized run, and the artifact
+          # must not be expired. This is the custody binding that prevents an artifact from a
+          # different run or a substituted artifact from being selected.
+          $meta = & gh api "repos/$repo/actions/artifacts/$env:ARTIFACT_ID" | ConvertFrom-Json
+          $runMatches = ("$($meta.workflow_run.id)" -eq $env:ARTIFACT_RUN_ID)
+          $notExpired = (-not $meta.expired)
+          $results += [ordered]@{ control = 'artifact-run-binding'; artifactId = $env:ARTIFACT_ID; actualRunId = "$($meta.workflow_run.id)"; expectedRunId = $env:ARTIFACT_RUN_ID; exitCode = 0; failedClosed = ($runMatches -and $notExpired) }
+          Write-Host "artifact-run-binding actualRun=$($meta.workflow_run.id) expectedRun=$env:ARTIFACT_RUN_ID expired=$($meta.expired)"
 
           $bad = @($results | Where-Object { -not $_.failedClosed })
           $results | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath ./gate/artifact-retrieval-controls.json -Encoding utf8

@@ -107,8 +107,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          git fetch --no-tags origin '$env:SOURCE_COMMIT'
-          git diff --exit-code '$env:SOURCE_COMMIT' -- src tests Directory.Build.props BoltSharp.slnx
+          git fetch --no-tags origin "$env:SOURCE_COMMIT"
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the frozen source revision $env:SOURCE_COMMIT." }
+          git diff --exit-code "$env:SOURCE_COMMIT" -- src tests Directory.Build.props BoltSharp.slnx
           if ($LASTEXITCODE -ne 0) { throw 'The qualification harness source differs from the frozen source revision.' }
           Write-Host 'Harness source is identical to the frozen source revision.'
 
@@ -293,8 +294,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          git fetch --no-tags origin '$env:SOURCE_COMMIT'
-          git diff --exit-code '$env:SOURCE_COMMIT' -- src tests Directory.Build.props BoltSharp.slnx
+          git fetch --no-tags origin "$env:SOURCE_COMMIT"
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the frozen source revision $env:SOURCE_COMMIT." }
+          git diff --exit-code "$env:SOURCE_COMMIT" -- src tests Directory.Build.props BoltSharp.slnx
           if ($LASTEXITCODE -ne 0) { throw 'The qualification harness source differs from the frozen source revision.' }
 
       - name: Retrieve the exact artifact and stage the isolated feed
@@ -354,7 +356,7 @@ jobs:
           pwsh -NoProfile -File .github/scripts/prepare-package-test-harness.ps1 `
             -RepositoryRoot . `
             -DestinationRoot (Join-Path $env:RUNNER_TEMP 'harness') `
-            -PackageVersion '$env:PACKAGE_VERSION' `
+            -PackageVersion "$env:PACKAGE_VERSION" `
             -ManifestPath ./harness-manifest.json
           if ($LASTEXITCODE -ne 0) { throw 'Harness preparation failed.' }
 

@@ -87,6 +87,18 @@ if ([string]::IsNullOrWhiteSpace($authorization.authorizedBy) -or [string]::IsNu
 }
 Add-Check 'authorization-attested' $true "authorizedBy=$($authorization.authorizedBy) authorizedAt=$($authorization.authorizedAt)"
 
+# The attestation timestamp must be a parseable date-time, not merely a non-empty string.
+$attestedAt = [DateTime]::MinValue
+$attestationParses = [DateTime]::TryParse(
+    [string]$authorization.authorizedAt,
+    [Globalization.CultureInfo]::InvariantCulture,
+    [Globalization.DateTimeStyles]::RoundtripKind,
+    [ref]$attestedAt)
+if (-not $attestationParses) {
+    Fail 'authorization-attested-timestamp' "authorizedAt is not a valid timestamp: '$($authorization.authorizedAt)'."
+}
+Add-Check 'authorization-attested-timestamp' $true "authorizedAt=$($authorization.authorizedAt)"
+
 # ---------------------------------------------------------------- artifact archive
 if (-not (Test-Path -LiteralPath $ArtifactZip -PathType Leaf)) {
     Fail 'artifact-present' "Artifact archive not found at '$ArtifactZip'."
@@ -113,7 +125,7 @@ if ($snupkgs.Count -ne 0) { Fail 'artifact-no-symbol-package' 'A symbol package 
 Add-Check 'artifact-provenance-present' ($provenanceFiles.Count -eq 1) "provenance.json count=$($provenanceFiles.Count)"
 if ($provenanceFiles.Count -ne 1) { Fail 'artifact-provenance-present' 'Exactly one provenance.json is required.' }
 
-$allowedNames = @('provenance.json')
+$allowedNames = @('provenance.json', 'assembly-fingerprint.json')
 foreach ($n in $nupkgs) { $allowedNames += $n.Name }
 $unexpected = @($artifactNames | Where-Object { $allowedNames -notcontains $_ })
 Add-Check 'artifact-no-unexpected-files' ($unexpected.Count -eq 0) "unexpected files: $($unexpected -join ', ')"
@@ -161,8 +173,13 @@ if (-not (Test-Path -LiteralPath $nuspecPath)) { Fail 'package-nuspec-present' '
 
 $nuspecId = [string]$nuspec.package.metadata.id
 $nuspecVersion = [string]$nuspec.package.metadata.version
-$nuspecCommit = [string]$nuspec.package.metadata.repository.commit
-$nuspecBranch = [string]$nuspec.package.metadata.repository.branch
+$nuspecRepo = $nuspec.package.metadata.repository
+$nuspecCommit = [string]$nuspecRepo.commit
+# Read the branch through the Attributes indexer: on Windows PowerShell 5.1 under
+# Set-StrictMode -Version Latest, reading an absent .branch property directly throws
+# PropertyNotFoundStrict, which would defeat the detached-HEAD handling below.
+$branchAttr = $nuspecRepo.Attributes['branch']
+$nuspecBranch = if ($null -eq $branchAttr) { '' } else { [string]$branchAttr.Value }
 $nuspecLicense = [string]$nuspec.package.metadata.license.'#text'
 $nuspecReadme = [string]$nuspec.package.metadata.readme
 $nuspecDeps = [string]$nuspec.package.metadata.dependencies.OuterXml
@@ -182,8 +199,13 @@ if ($ExpectedSourceCommit) {
     if ($nuspecCommit -ne $ExpectedSourceCommit) { Fail 'nuspec-repository-commit-matches-expected' 'Nuspec repository commit does not match the expected source revision.' }
 }
 if ($authorization.sourceBranch) {
-    Add-Check 'nuspec-repository-branch' ($nuspecBranch -eq $authorization.sourceBranch) "actual=$nuspecBranch expected=$($authorization.sourceBranch)"
-    if ($nuspecBranch -ne $authorization.sourceBranch) { Fail 'nuspec-repository-branch' 'Nuspec repository branch does not match the authorization record.' }
+    # The build checkout is a detached HEAD at the frozen revision, so the SDK emits a nuspec
+    # repository element that carries the commit but no branch attribute. The commit is the
+    # authoritative binding; the branch may therefore be absent, but when it is present it must
+    # equal the branch recorded in the authorization record.
+    $branchAccepted = ([string]::IsNullOrWhiteSpace($nuspecBranch)) -or ($nuspecBranch -eq $authorization.sourceBranch)
+    Add-Check 'nuspec-repository-branch' $branchAccepted "actual='$nuspecBranch' expected='$($authorization.sourceBranch)' (absent is accepted for a detached frozen-revision checkout)"
+    if (-not $branchAccepted) { Fail 'nuspec-repository-branch' 'Nuspec repository branch does not match the authorization record.' }
 }
 Add-Check 'nuspec-license' ($nuspecLicense -eq 'Apache-2.0') "actual=$nuspecLicense"
 if ($nuspecLicense -ne 'Apache-2.0') { Fail 'nuspec-license' 'License expression is not Apache-2.0.' }
@@ -260,6 +282,18 @@ if ($ExpectedCombinedFingerprint -and $authorization.PSObject.Properties.Name.Co
         $ok2 = ($provenance.combinedFingerprintSha256.ToLowerInvariant() -eq $authorization.combinedFingerprintSha256.ToLowerInvariant())
         Add-Check 'provenance-fingerprint-matches-authorization' $ok2 "provenance=$($provenance.combinedFingerprintSha256) authorized=$($authorization.combinedFingerprintSha256)"
         if (-not $ok2) { Fail 'provenance-fingerprint-matches-authorization' 'Artifact fingerprint does not match the authorized fingerprint.' }
+    }
+    # The fingerprint receipt produced by the preparation workflow is a third independent copy of
+    # the identity and must agree with the authorization record as well.
+    $fingerprintFiles = @($artifactFiles | Where-Object { $_.Name -eq 'assembly-fingerprint.json' })
+    if ($fingerprintFiles.Count -eq 1) {
+        $receipt = Get-Content -LiteralPath $fingerprintFiles[0].FullName -Raw | ConvertFrom-Json
+        $ok3 = ("$($receipt.combinedSha256)".ToLowerInvariant() -eq $authorization.combinedFingerprintSha256.ToLowerInvariant())
+        Add-Check 'fingerprint-receipt-matches-authorization' $ok3 "receipt=$($receipt.combinedSha256) authorized=$($authorization.combinedFingerprintSha256)"
+        if (-not $ok3) { Fail 'fingerprint-receipt-matches-authorization' 'The artifact fingerprint receipt does not match the authorized fingerprint.' }
+        $ok4 = ("$($receipt.sha256)".ToLowerInvariant() -eq $authorization.assemblySha256.ToLowerInvariant())
+        Add-Check 'fingerprint-receipt-assembly-digest-matches-authorization' $ok4 "receipt=$($receipt.sha256) authorized=$($authorization.assemblySha256)"
+        if (-not $ok4) { Fail 'fingerprint-receipt-assembly-digest-matches-authorization' 'The artifact fingerprint receipt assembly digest does not match the authorized digest.' }
     }
 }
 
