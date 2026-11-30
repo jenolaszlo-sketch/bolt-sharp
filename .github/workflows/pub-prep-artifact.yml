@@ -281,9 +281,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $name = "boltsharp-publication-artifact-$env:BUILD_PACKAGE_VERSION-$env:SOURCE_COMMIT"
-          $raw = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq ".artifacts[] | select(.name == '$name')"
-          if (-not $raw) { throw "Uploaded artifact '$name' was not found in the run." }
-          $a = $raw | ConvertFrom-Json
+          $all = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" | ConvertFrom-Json
+          $match = @($all.artifacts | Where-Object { $_.name -eq $name })
+          if ($match.Count -ne 1) { throw "Expected exactly one uploaded artifact named '$name'; found $($match.Count)." }
+          $a = $match[0]
           Write-Host "ARTIFACT_ID=$($a.id)"
           Write-Host "ARTIFACT_NAME=$($a.name)"
           Write-Host "ARTIFACT_EXPIRES=$($a.expires_at)"
