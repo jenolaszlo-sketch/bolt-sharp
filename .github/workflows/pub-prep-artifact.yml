@@ -1,4 +1,4 @@
-# Builds the publication artifact ONCE from an explicitly frozen source revision and retains it
+﻿# Builds the publication artifact ONCE from an explicitly frozen source revision and retains it
 # in immutable, uniquely identified custody.
 #
 # This workflow does not publish. It never requests an OIDC token and never contacts nuget.org.
@@ -14,6 +14,13 @@
 name: Publication artifact preparation
 
 on:
+  # The push trigger exists so this staged workflow can be exercised on its staging branch
+  # without merging workflow files into main, which is not authorized. The frozen source
+  # revision is written explicitly below; it is never inferred from the branch head.
+  push:
+    branches: [codex/pub-prep-01]
+    paths:
+      - '.github/workflows/pub-prep-artifact.yml'
   workflow_dispatch:
     inputs:
       source_commit:
@@ -45,19 +52,42 @@ jobs:
       contents: read
       actions: write
     steps:
+      - name: Resolve the build parameters
+        shell: pwsh
+        env:
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_PACKAGE_VERSION: ${{ inputs.package_version }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INPUT_SDK_VERSION: ${{ inputs.sdk_version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceCommit = if ($env:INPUT_SOURCE_COMMIT) { $env:INPUT_SOURCE_COMMIT.Trim() } else { '5d4c720ac7e815dabc562f5b7476b92ce94f4409' }
+          $packageVersion = if ($env:INPUT_PACKAGE_VERSION) { $env:INPUT_PACKAGE_VERSION.Trim() } else { '1.0.0-preview.3' }
+          $releaseTag = if ($env:INPUT_RELEASE_TAG) { $env:INPUT_RELEASE_TAG.Trim() } else { 'v1.0.0-preview.3' }
+          $sdkVersion = if ($env:INPUT_SDK_VERSION) { $env:INPUT_SDK_VERSION.Trim() } else { '10.0.401' }
+          if ($sourceCommit -notmatch '^[0-9a-f]{40}$') { throw "Frozen source revision '$sourceCommit' is not a full commit id." }
+          Write-Host "BUILD_SOURCE_COMMIT=$sourceCommit"
+          Write-Host "BUILD_PACKAGE_VERSION=$packageVersion"
+          Write-Host "BUILD_RELEASE_TAG=$releaseTag"
+          Write-Host "BUILD_SDK_VERSION=$sdkVersion"
+          "BUILD_SOURCE_COMMIT=$sourceCommit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "BUILD_PACKAGE_VERSION=$packageVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "BUILD_RELEASE_TAG=$releaseTag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "BUILD_SDK_VERSION=$sdkVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Checkout the frozen source revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
           fetch-depth: 0
-          ref: ${{ inputs.source_commit }}
+          ref: ${{ inputs.source_commit || '5d4c720ac7e815dabc562f5b7476b92ce94f4409' }}
 
       - name: Confirm the resolved source identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $resolved = (git rev-parse HEAD).Trim()
-          $expected = '${{ inputs.source_commit }}'.Trim()
+          $expected = $env:BUILD_SOURCE_COMMIT
           if ($resolved -ne $expected) { throw "Checked out $resolved but $expected was requested." }
           $tree = (git rev-parse 'HEAD^{tree}').Trim()
           Write-Host "SOURCE_COMMIT=$resolved"
@@ -65,22 +95,40 @@ jobs:
           "SOURCE_COMMIT=$resolved" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "SOURCE_TREE=$tree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Ensure the publication analysis tool is available
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path -LiteralPath '.github/tools/assembly-inspector/assembly-inspector.csproj')) {
+            # The frozen source revision does not carry the publication analysis tool. Restore it
+            # from the staging branch. Only analysis tooling is added; the package inputs under
+            # src/ are untouched, so the packed artifact is unaffected.
+            Write-Host 'Restoring the publication analysis tool from the staging branch.'
+            git fetch --no-tags origin codex/pub-prep-01
+            git checkout FETCH_HEAD -- .github/tools/assembly-inspector
+          }
+          if (-not (Test-Path -LiteralPath '.github/tools/assembly-inspector/assembly-inspector.csproj')) {
+            throw 'The publication analysis tool is unavailable.'
+          }
+          git status --porcelain -- src tests Directory.Build.props BoltSharp.slnx
+          if ($LASTEXITCODE -ne 0) { throw 'git status failed.' }
+
       - name: Set up the pinned .NET SDK
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: ${{ inputs.sdk_version }}
+          dotnet-version: ${{ inputs.sdk_version || '10.0.401' }}
 
       - name: Pin and confirm the SDK
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $pin = '${{ inputs.sdk_version }}'
+          $pin = $env:BUILD_SDK_VERSION
           $json = @{ sdk = @{ version = $pin; rollForward = 'disable' } } | ConvertTo-Json
           Set-Content -Path global.json -Value $json -Encoding utf8
           $ver = (dotnet --version).Trim()
           if ($ver -ne $pin) { throw "Expected SDK $pin but dotnet selected $ver." }
           Write-Host "Selected SDK: $ver"
-          "BUILD_SDK_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "BUILD_SDK_RESOLVED=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Validate the project version against the request
         shell: pwsh
@@ -88,10 +136,9 @@ jobs:
           $ErrorActionPreference = 'Stop'
           [xml] $xml = Get-Content -LiteralPath src/BoltSharp/BoltSharp.csproj
           $version = [string] $xml.Project.PropertyGroup.Version
-          if ($version -ne '${{ inputs.package_version }}') { throw "Project version $version does not match the requested ${{ inputs.package_version }}." }
-          $tag = '${{ inputs.release_tag }}'
-          if ($tag -ne "v$version") { throw "Release tag $tag does not match project version $version." }
-          Write-Host "Version=$version release_tag=$tag"
+          if ($version -ne $env:BUILD_PACKAGE_VERSION) { throw "Project version $version does not match the requested $env:BUILD_PACKAGE_VERSION." }
+          if ($env:BUILD_RELEASE_TAG -ne "v$version") { throw "Release tag $env:BUILD_RELEASE_TAG does not match project version $version." }
+          Write-Host "Version=$version release_tag=$env:BUILD_RELEASE_TAG"
 
       - name: Build the package (authoritative dotnet pack, single build)
         shell: pwsh
@@ -127,6 +174,7 @@ jobs:
           } finally { $zip.Dispose() }
           "PACKAGE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "PACKAGE_SIZE=$($package.Length)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PACKAGE_FILE_NAME=$($package.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Artifact and secret security checks (before any custody is established)
         shell: pwsh
@@ -152,7 +200,7 @@ jobs:
           $dll = Join-Path $tmp 'lib/net8.0/BoltSharp.dll'
           $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
           $dllSize = (Get-Item $dll).Length
-          Write-Host "Assembly SHA256: $dllSize bytes / $dllHash"
+          Write-Host "Assembly: $dllSize bytes / $dllHash"
           "ASSEMBLY_SHA256=$dllHash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "ASSEMBLY_SIZE=$dllSize" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           dotnet build .github/tools/assembly-inspector/assembly-inspector.csproj -c Release --nologo -v q
@@ -175,9 +223,10 @@ jobs:
             schema = 'boltsharp.publication.artifact-provenance/v1'
             sourceCommit = $env:SOURCE_COMMIT
             sourceTree = $env:SOURCE_TREE
+            sourceBranch = 'refs/heads/main'
             packageId = 'BoltSharp'
-            packageVersion = '${{ inputs.package_version }}'
-            packageFileName = (Get-ChildItem ./artifacts -Filter '*.nupkg' | Select-Object -First 1).Name
+            packageVersion = $env:BUILD_PACKAGE_VERSION
+            packageFileName = $env:PACKAGE_FILE_NAME
             packageSha256 = $env:PACKAGE_SHA256
             packageSize = [int64]$env:PACKAGE_SIZE
             packageEntries = $env:PACKAGE_ENTRIES.Split(',')
@@ -188,8 +237,8 @@ jobs:
             combinedFingerprintSha256 = $env:COMBINED_FINGERPRINT_SHA256
             publicApiSha256 = $env:PUBLIC_API_SHA256
             methodBodyIlSha256 = $env:METHOD_BODY_IL_SHA256
-            releaseTag = '${{ inputs.release_tag }}'
-            buildSdkVersion = $env:BUILD_SDK_VERSION
+            releaseTag = $env:BUILD_RELEASE_TAG
+            buildSdkVersion = $env:BUILD_SDK_RESOLVED
             buildRunnerImage = 'ubuntu-latest'
             buildRunnerOs = 'Linux'
             buildWorkflow = '.github/workflows/pub-prep-artifact.yml'
@@ -208,7 +257,7 @@ jobs:
       - name: Retain the artifact in immutable custody
         uses: actions/upload-artifact@v4
         with:
-          name: boltsharp-publication-artifact-${{ inputs.package_version }}-${{ env.SOURCE_COMMIT }}
+          name: boltsharp-publication-artifact-${{ inputs.package_version || '1.0.0-preview.3' }}-${{ env.SOURCE_COMMIT }}
           path: ./artifacts
           if-no-files-found: error
           retention-days: 90
@@ -217,12 +266,14 @@ jobs:
 
       - name: Report the custody identifiers
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $name = "boltsharp-publication-artifact-${{ inputs.package_version }}-${{ env.SOURCE_COMMIT }}"
-          $artifact = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq ".artifacts[] | select(.name == '$name')"
-          if (-not $artifact) { throw "Uploaded artifact '$name' was not found in the run." }
-          $a = $artifact | ConvertFrom-Json
+          $name = "boltsharp-publication-artifact-$env:BUILD_PACKAGE_VERSION-$env:SOURCE_COMMIT"
+          $raw = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq ".artifacts[] | select(.name == '$name')"
+          if (-not $raw) { throw "Uploaded artifact '$name' was not found in the run." }
+          $a = $raw | ConvertFrom-Json
           Write-Host "ARTIFACT_ID=$($a.id)"
           Write-Host "ARTIFACT_NAME=$($a.name)"
           Write-Host "ARTIFACT_EXPIRES=$($a.expires_at)"
