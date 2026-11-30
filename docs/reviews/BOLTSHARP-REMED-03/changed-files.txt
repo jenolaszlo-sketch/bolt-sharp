@@ -1,0 +1,13 @@
+A	docs/decisions/BOLTSHARP-CONSUMER-REMED-01-design.md
+M	src/BoltSharp/BoltSharp.csproj
+M	src/BoltSharp/Sessions/BoltConnectionSession.cs
+A	src/BoltSharp/Sessions/BoltProviderCancellation.cs
+A	src/BoltSharp/Sessions/BoltProviderFailureException.cs
+A	src/BoltSharp/Transport/BoltConnectionReadAhead.cs
+A	src/BoltSharp/Transport/BoltProviderDispatch.cs
+M	src/BoltSharp/Transport/BoltTcpConnection.cs
+M	src/BoltSharp/Transport/BoltTcpServerOptions.cs
+M	src/BoltSharp/Transport/BoltTransportDiagnostics.cs
+A	tests/BoltSharp.DriverInteropTests/Scenarios/ProviderFailureMappingTests.cs
+A	tests/BoltSharp.Tests/Transport/ProviderControlTests.cs
+M	tests/BoltSharp.Tests/Transport/TransportTestSupport.cs

@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "dotnet",
+    "test",
+    "tests/BoltSharp.DriverIntegrationTests/BoltSharp.DriverIntegrationTests.csproj",
+    "-c",
+    "Release",
+    "--nologo",
+    "-p:NuGetAudit=false",
+    "--artifacts-path",
+    "D:/temp/boltsharp-consumer-remed-01/win-managed-final/build",
+    "--results-directory",
+    "C:/Users/Laszlos/source/repos/Solo/boltsharp-consumer-remed-01-evidence/raw/test-results",
+    "--logger",
+    "console;verbosity=normal",
+    "--logger",
+    "trx;LogFileName=win-managed-final-driver-scaffold.trx"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo\\boltsharp-consumer-remed-01",
+  "environmentOverrides": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+    "DOTNET_NOLOGO": "1",
+    "DOTNET_CLI_HOME": "D:/temp/boltsharp-consumer-remed-01/win-managed-final/home",
+    "NUGET_PACKAGES": "D:/temp/boltsharp-consumer-remed-01/win-managed-final/cache",
+    "NUGET_HTTP_CACHE_PATH": "D:/temp/boltsharp-consumer-remed-01/win-managed-final/http",
+    "MSBUILDDISABLENODEREUSE": "1",
+    "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+    "TEMP": "D:/temp/boltsharp-consumer-remed-01/win-managed-final/temp",
+    "TMP": "D:/temp/boltsharp-consumer-remed-01/win-managed-final/temp"
+  },
+  "deadlineSeconds": 300,
+  "startedUtc": "2026-11-28T09:58:42.665547+00:00",
+  "seconds": 13.182,
+  "exitCode": 0
+}

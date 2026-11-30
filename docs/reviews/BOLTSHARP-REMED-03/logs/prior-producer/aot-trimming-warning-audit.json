@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "boltsharp-consumer-remed-01-evidence/replay/audit_regression_inputs.py"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T10:05:39.881191+00:00",
+  "seconds": 1.451,
+  "exitCode": 0
+}

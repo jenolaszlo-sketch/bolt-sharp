@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "boltsharp-consumer-remed-01-evidence/replay/summarize_tests.py"
+  ],
+  "cwd": "C:\\Users\\Laszlos\\source\\repos\\Solo",
+  "environmentOverrides": {},
+  "deadlineSeconds": 600,
+  "startedUtc": "2026-11-28T10:08:40.704673+00:00",
+  "seconds": 0.272,
+  "exitCode": 0
+}

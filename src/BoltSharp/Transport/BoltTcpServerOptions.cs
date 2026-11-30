@@ -76,6 +76,12 @@ public sealed class BoltTcpServerOptions
     /// <summary>Bounded wait for active connection tasks during shutdown.</summary>
     public TimeSpan ShutdownTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// Time allowed for an interrupted invocation and its cleanup to finish before RESET fails
+    /// and the connection closes. A timed-out invocation still owns its admission slot.
+    /// </summary>
+    public TimeSpan ResetRecoveryTimeout { get; init; } = TimeSpan.FromMilliseconds(250);
+
     /// <summary>Validates the whole configuration deterministically; throws when unusable or
     /// insecure (plaintext non-loopback binding).</summary>
     public void Validate()
@@ -90,6 +96,9 @@ public sealed class BoltTcpServerOptions
         ThrowIfNonPositive(MessageReadTimeout, nameof(MessageReadTimeout));
         ThrowIfNonPositive(WriteTimeout, nameof(WriteTimeout));
         ThrowIfNonPositive(ShutdownTimeout, nameof(ShutdownTimeout));
+        ThrowIfNonPositive(ResetRecoveryTimeout, nameof(ResetRecoveryTimeout));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            ResetRecoveryTimeout, TimeSpan.FromMilliseconds(uint.MaxValue - 1), nameof(ResetRecoveryTimeout));
         Tls?.Validate();
 
         // Secure default: a plaintext listener must never accidentally bind a non-loopback

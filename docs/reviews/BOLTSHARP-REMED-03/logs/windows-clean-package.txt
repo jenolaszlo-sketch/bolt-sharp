@@ -1,0 +1,19 @@
+BoltSharp 1.0.0-preview.3 package SHA-256 0acf94048f015312424fb59e8c533769aa3c81f232051de726613e0d6edaecd5
+dotnet publish existing package-only consumer for net8.0, local feed only, fresh package cache
+  Determining projects to restore...
+  Restored C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.AotConsumerPackage\BoltSharp.AotConsumerPackage.csproj (in 204 ms).
+  BoltSharp.AotConsumerPackage -> C:\Users\Laszlos\AppData\Local\Temp\boltsharp-remed03-package-ae8c988537b648e6ba7c5be30195e3d2\build-net8.0\bin\BoltSharp.AotConsumerPackage\release\BoltSharp.AotConsumerPackage.dll
+  BoltSharp.AotConsumerPackage -> C:\Users\Laszlos\AppData\Local\Temp\boltsharp-remed03-package-ae8c988537b648e6ba7c5be30195e3d2\net8.0\
+Resolved assembly SHA-256 449a7dd96b33249d5f7447d239fcdb8045c38f9ef683dfa87ce8b8addca4e34e
+=== BoltSharp AOT Consumer Test ===
+Runtime: 8.0.31
+All tests passed!
+dotnet publish existing package-only consumer for net10.0, local feed only, fresh package cache
+  Determining projects to restore...
+  Restored C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.AotConsumerPackage\BoltSharp.AotConsumerPackage.csproj (in 148 ms).
+  BoltSharp.AotConsumerPackage -> C:\Users\Laszlos\AppData\Local\Temp\boltsharp-remed03-package-ae8c988537b648e6ba7c5be30195e3d2\build-net10.0\bin\BoltSharp.AotConsumerPackage\release\BoltSharp.AotConsumerPackage.dll
+  BoltSharp.AotConsumerPackage -> C:\Users\Laszlos\AppData\Local\Temp\boltsharp-remed03-package-ae8c988537b648e6ba7c5be30195e3d2\net10.0\
+Resolved assembly SHA-256 449a7dd96b33249d5f7447d239fcdb8045c38f9ef683dfa87ce8b8addca4e34e
+=== BoltSharp AOT Consumer Test ===
+Runtime: 10.0.12
+All tests passed!

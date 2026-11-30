@@ -1,0 +1,680 @@
+{
+  "linux-aot10-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/8.0.33": "Jw7z+J2FuzfXxC2LkDN9HhkJ7ljy9++aT4CA59kPwkurTF1GDJ0hhcRjA/QagVyQkfe+xh3C/DHKrem1Vzw+hg==",
+      "Microsoft.NET.ILLink.Tasks/8.0.33": "dG9SM/0/zOTIE1UvSrveD1iDyEJjThqPqSnreExgqQWSoGWvze0esDi0faRk3C44IO1kqCeEX6AeCxWmBOppfw==",
+      "runtime.linux-x64.Microsoft.DotNet.ILCompiler/8.0.33": "9PeHTazqwLRqT0jXmzmbXak/VfwcVyQa45IP4DZ4Qpn9cV9FowMVxeeeP7VBO7ZWWWJahVkCaW90FSTWfn0YmA=="
+    }
+  },
+  "linux-aot10-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/10.0.14": "Iv2DE/MY8HjX2sjXb3UiSR2p+2VYVmaq0yDAc3inMiMjyYgclXThGm6aHmjHaWYUB8EYUiyhVkyUyydxy59H+g==",
+      "Microsoft.NET.ILLink.Tasks/10.0.14": "Y9hDDX8gIyp9CMwCMxb6cKGYu7Ha49QXPXEw5oacBVzGPhYiX5Pm9rOckwAU5VeC+KS+YHuCHsJlGHKxXdizLA=="
+    }
+  },
+  "linux-aot10-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/linux-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.DotNet.ILCompiler/10.0.14": "Iv2DE/MY8HjX2sjXb3UiSR2p+2VYVmaq0yDAc3inMiMjyYgclXThGm6aHmjHaWYUB8EYUiyhVkyUyydxy59H+g==",
+      "Microsoft.NET.ILLink.Tasks/10.0.14": "Y9hDDX8gIyp9CMwCMxb6cKGYu7Ha49QXPXEw5oacBVzGPhYiX5Pm9rOckwAU5VeC+KS+YHuCHsJlGHKxXdizLA=="
+    }
+  },
+  "linux-aot8-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/8.0.34": "Thsuj6oGDaFJSmPLXtMSDdrYLaaXTGFVMRppVHjw7ZVfq7SHS7FIjL3CmfaAEv5upO1geAZgTqPMTA4GSG2/YQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw==",
+      "runtime.linux-x64.Microsoft.DotNet.ILCompiler/8.0.34": "0CN2NsjRPUENRWEHDXrAz7Mx/IiBFZmPXcYPtDKNCwNkSNXY3If5hzggIw/yP/j5pWXJ6PHghfOvcS0nFOsewg=="
+    }
+  },
+  "linux-aot8-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/8.0.34": "Thsuj6oGDaFJSmPLXtMSDdrYLaaXTGFVMRppVHjw7ZVfq7SHS7FIjL3CmfaAEv5upO1geAZgTqPMTA4GSG2/YQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw==",
+      "runtime.linux-x64.Microsoft.DotNet.ILCompiler/8.0.34": "0CN2NsjRPUENRWEHDXrAz7Mx/IiBFZmPXcYPtDKNCwNkSNXY3If5hzggIw/yP/j5pWXJ6PHghfOvcS0nFOsewg=="
+    }
+  },
+  "linux-aot8-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.DotNet.ILCompiler/8.0.34": "Thsuj6oGDaFJSmPLXtMSDdrYLaaXTGFVMRppVHjw7ZVfq7SHS7FIjL3CmfaAEv5upO1geAZgTqPMTA4GSG2/YQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw==",
+      "runtime.linux-x64.Microsoft.DotNet.ILCompiler/8.0.34": "0CN2NsjRPUENRWEHDXrAz7Mx/IiBFZmPXcYPtDKNCwNkSNXY3If5hzggIw/yP/j5pWXJ6PHghfOvcS0nFOsewg=="
+    }
+  },
+  "linux-consumer-final/build/obj/LatticeDbSharp.Bolt/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.NET.ILLink.Tasks/8.0.33": "dG9SM/0/zOTIE1UvSrveD1iDyEJjThqPqSnreExgqQWSoGWvze0esDi0faRk3C44IO1kqCeEX6AeCxWmBOppfw=="
+    }
+  },
+  "linux-consumer-final/build/obj/LatticeDbSharp.Bolt.IntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.CodeCoverage/17.11.1": "nPJqrcA5iX+Y0kqoT3a+pD/8lrW/V7ayqnEJQsTonSoPz59J8bmoQhcSN4G8+UJ64Hkuf0zuxnfuj2lkHOq4cA==",
+      "Microsoft.NET.Test.Sdk/17.11.1": "U3Ty4BaGoEu+T2bwSko9tWqWUOU16WzSFkq6U8zve75oRBMSLTBdMAZrVNNz1Tq12aCdDom9fcOcM9QZaFHqFg==",
+      "Microsoft.TestPlatform.ObjectModel/17.11.1": "E2jZqAU6JeWEVsyOEOrSW1o1bpHLgb25ypvKNB/moBXPVsFYBPd/Jwi7OrYahG50J83LfHzezYI+GaEkpAotiA==",
+      "Microsoft.TestPlatform.TestHost/17.11.1": "DnG+GOqJXO/CkoqlJWeDFTgPhqD/V6VqUIL3vINizCWZ3X+HshCtbbyDdSHQQEjrc2Sl/K3yaxX6s+5LFEdYuw==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-consumer-final/build/obj/LatticeDbSharp.Bolt.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.CodeCoverage/17.11.1": "nPJqrcA5iX+Y0kqoT3a+pD/8lrW/V7ayqnEJQsTonSoPz59J8bmoQhcSN4G8+UJ64Hkuf0zuxnfuj2lkHOq4cA==",
+      "Microsoft.NET.Test.Sdk/17.11.1": "U3Ty4BaGoEu+T2bwSko9tWqWUOU16WzSFkq6U8zve75oRBMSLTBdMAZrVNNz1Tq12aCdDom9fcOcM9QZaFHqFg==",
+      "Microsoft.TestPlatform.ObjectModel/17.11.1": "E2jZqAU6JeWEVsyOEOrSW1o1bpHLgb25ypvKNB/moBXPVsFYBPd/Jwi7OrYahG50J83LfHzezYI+GaEkpAotiA==",
+      "Microsoft.TestPlatform.TestHost/17.11.1": "DnG+GOqJXO/CkoqlJWeDFTgPhqD/V6VqUIL3vINizCWZ3X+HshCtbbyDdSHQQEjrc2Sl/K3yaxX6s+5LFEdYuw==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-consumer-final-retry/build/obj/LatticeDbSharp.Bolt/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.NET.ILLink.Tasks/8.0.33": "dG9SM/0/zOTIE1UvSrveD1iDyEJjThqPqSnreExgqQWSoGWvze0esDi0faRk3C44IO1kqCeEX6AeCxWmBOppfw=="
+    }
+  },
+  "linux-consumer-final-retry/build/obj/LatticeDbSharp.Bolt.IntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.CodeCoverage/17.11.1": "nPJqrcA5iX+Y0kqoT3a+pD/8lrW/V7ayqnEJQsTonSoPz59J8bmoQhcSN4G8+UJ64Hkuf0zuxnfuj2lkHOq4cA==",
+      "Microsoft.NET.Test.Sdk/17.11.1": "U3Ty4BaGoEu+T2bwSko9tWqWUOU16WzSFkq6U8zve75oRBMSLTBdMAZrVNNz1Tq12aCdDom9fcOcM9QZaFHqFg==",
+      "Microsoft.TestPlatform.ObjectModel/17.11.1": "E2jZqAU6JeWEVsyOEOrSW1o1bpHLgb25ypvKNB/moBXPVsFYBPd/Jwi7OrYahG50J83LfHzezYI+GaEkpAotiA==",
+      "Microsoft.TestPlatform.TestHost/17.11.1": "DnG+GOqJXO/CkoqlJWeDFTgPhqD/V6VqUIL3vINizCWZ3X+HshCtbbyDdSHQQEjrc2Sl/K3yaxX6s+5LFEdYuw==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-consumer-final-retry/build/obj/LatticeDbSharp.Bolt.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.CodeCoverage/17.11.1": "nPJqrcA5iX+Y0kqoT3a+pD/8lrW/V7ayqnEJQsTonSoPz59J8bmoQhcSN4G8+UJ64Hkuf0zuxnfuj2lkHOq4cA==",
+      "Microsoft.NET.Test.Sdk/17.11.1": "U3Ty4BaGoEu+T2bwSko9tWqWUOU16WzSFkq6U8zve75oRBMSLTBdMAZrVNNz1Tq12aCdDom9fcOcM9QZaFHqFg==",
+      "Microsoft.TestPlatform.ObjectModel/17.11.1": "E2jZqAU6JeWEVsyOEOrSW1o1bpHLgb25ypvKNB/moBXPVsFYBPd/Jwi7OrYahG50J83LfHzezYI+GaEkpAotiA==",
+      "Microsoft.TestPlatform.TestHost/17.11.1": "DnG+GOqJXO/CkoqlJWeDFTgPhqD/V6VqUIL3vINizCWZ3X+HshCtbbyDdSHQQEjrc2Sl/K3yaxX6s+5LFEdYuw==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-managed-final/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.33": "dG9SM/0/zOTIE1UvSrveD1iDyEJjThqPqSnreExgqQWSoGWvze0esDi0faRk3C44IO1kqCeEX6AeCxWmBOppfw=="
+    }
+  },
+  "linux-managed-final/build/obj/BoltSharp.DriverIntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-managed-final/build/obj/BoltSharp.DriverInteropTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-managed-final/build/obj/BoltSharp.IntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-managed-final/build/obj/BoltSharp.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-races-final/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.33": "dG9SM/0/zOTIE1UvSrveD1iDyEJjThqPqSnreExgqQWSoGWvze0esDi0faRk3C44IO1kqCeEX6AeCxWmBOppfw=="
+    }
+  },
+  "linux-races-final/build/obj/BoltSharp.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "linux-trim10-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.33": "dG9SM/0/zOTIE1UvSrveD1iDyEJjThqPqSnreExgqQWSoGWvze0esDi0faRk3C44IO1kqCeEX6AeCxWmBOppfw=="
+    }
+  },
+  "linux-trim10-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/10.0.14": "Y9hDDX8gIyp9CMwCMxb6cKGYu7Ha49QXPXEw5oacBVzGPhYiX5Pm9rOckwAU5VeC+KS+YHuCHsJlGHKxXdizLA=="
+    }
+  },
+  "linux-trim10-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/linux-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.NET.ILLink.Tasks/10.0.14": "Y9hDDX8gIyp9CMwCMxb6cKGYu7Ha49QXPXEw5oacBVzGPhYiX5Pm9rOckwAU5VeC+KS+YHuCHsJlGHKxXdizLA=="
+    }
+  },
+  "linux-trim8-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
+    }
+  },
+  "linux-trim8-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
+    }
+  },
+  "linux-trim8-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/linux-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
+    }
+  },
+  "win-aot10-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/8.0.31": "FPlzoyWyfrMrnZghOyfIH5LILgtGSEfhlutcZJOx+HzwvkL0JUXFgj6pQBUo+JK32leyYK+cyhlZxgRCmLxKvQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.31": "OJdAGATV2QoVWL11zlDLEluA06q8rK+cgZR47ohrO8V+Qj5z9dlvN7bG9/0e5t0IOe+yD8tREC0bpsEgDGrzIQ==",
+      "runtime.win-x64.Microsoft.DotNet.ILCompiler/8.0.31": "HnGnmkXiWJcCtfe46BfTYYYPBWZKgYK0jM6wGuCKuiomjn5KODS6JlHfbYc6c251gCFM4CChVNBsruJkQqb1zw=="
+    }
+  },
+  "win-aot10-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/10.0.12": "AawF393Q+VkdrnrnI1gu612zh5iqpa1AGSvnKCQ3IkMgSKJXIQbO1sXYRgEzOU4f0cPZ6MaCCF29xZSGWlmbuQ==",
+      "Microsoft.NET.ILLink.Tasks/10.0.12": "xi+BDjFpW+Sb+MHFHaH6Y/gV9I8BluFwRXc1QyCdoZbIK26eNiBeFuMTe/FMwc33G1wdHCyDg7CVTmb8OdQrMQ==",
+      "runtime.win-x64.Microsoft.DotNet.ILCompiler/10.0.12": "clsgU9GnioCJ+PBzQTCoJHxLXRU+7O/BzYrwRT8CUP7jgyYjNgJmNsQ/kbzAA7MG5kDvFoFvIBGHGzYdINh/EQ=="
+    }
+  },
+  "win-aot10-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/win-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.DotNet.ILCompiler/10.0.12": "AawF393Q+VkdrnrnI1gu612zh5iqpa1AGSvnKCQ3IkMgSKJXIQbO1sXYRgEzOU4f0cPZ6MaCCF29xZSGWlmbuQ==",
+      "Microsoft.NET.ILLink.Tasks/10.0.12": "xi+BDjFpW+Sb+MHFHaH6Y/gV9I8BluFwRXc1QyCdoZbIK26eNiBeFuMTe/FMwc33G1wdHCyDg7CVTmb8OdQrMQ==",
+      "runtime.win-x64.Microsoft.DotNet.ILCompiler/10.0.12": "clsgU9GnioCJ+PBzQTCoJHxLXRU+7O/BzYrwRT8CUP7jgyYjNgJmNsQ/kbzAA7MG5kDvFoFvIBGHGzYdINh/EQ=="
+    }
+  },
+  "win-aot8-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/8.0.34": "Thsuj6oGDaFJSmPLXtMSDdrYLaaXTGFVMRppVHjw7ZVfq7SHS7FIjL3CmfaAEv5upO1geAZgTqPMTA4GSG2/YQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw==",
+      "runtime.win-x64.Microsoft.DotNet.ILCompiler/8.0.34": "dWVSjjnX9ZA3gX1dUL9Evp5VO4m35RL6zqtx3BXBg6WD6Ta/0o+4f8LZCxFQuCNX9NUJXhj7qNlYzINLK3RIUA=="
+    }
+  },
+  "win-aot8-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.DotNet.ILCompiler/8.0.34": "Thsuj6oGDaFJSmPLXtMSDdrYLaaXTGFVMRppVHjw7ZVfq7SHS7FIjL3CmfaAEv5upO1geAZgTqPMTA4GSG2/YQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw==",
+      "runtime.win-x64.Microsoft.DotNet.ILCompiler/8.0.34": "dWVSjjnX9ZA3gX1dUL9Evp5VO4m35RL6zqtx3BXBg6WD6Ta/0o+4f8LZCxFQuCNX9NUJXhj7qNlYzINLK3RIUA=="
+    }
+  },
+  "win-aot8-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.DotNet.ILCompiler/8.0.34": "Thsuj6oGDaFJSmPLXtMSDdrYLaaXTGFVMRppVHjw7ZVfq7SHS7FIjL3CmfaAEv5upO1geAZgTqPMTA4GSG2/YQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw==",
+      "runtime.win-x64.Microsoft.DotNet.ILCompiler/8.0.34": "dWVSjjnX9ZA3gX1dUL9Evp5VO4m35RL6zqtx3BXBg6WD6Ta/0o+4f8LZCxFQuCNX9NUJXhj7qNlYzINLK3RIUA=="
+    }
+  },
+  "win-consumer-final/build/obj/LatticeDbSharp.Bolt/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.NET.ILLink.Tasks/8.0.31": "OJdAGATV2QoVWL11zlDLEluA06q8rK+cgZR47ohrO8V+Qj5z9dlvN7bG9/0e5t0IOe+yD8tREC0bpsEgDGrzIQ=="
+    }
+  },
+  "win-consumer-final/build/obj/LatticeDbSharp.Bolt.IntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.CodeCoverage/17.11.1": "nPJqrcA5iX+Y0kqoT3a+pD/8lrW/V7ayqnEJQsTonSoPz59J8bmoQhcSN4G8+UJ64Hkuf0zuxnfuj2lkHOq4cA==",
+      "Microsoft.NET.Test.Sdk/17.11.1": "U3Ty4BaGoEu+T2bwSko9tWqWUOU16WzSFkq6U8zve75oRBMSLTBdMAZrVNNz1Tq12aCdDom9fcOcM9QZaFHqFg==",
+      "Microsoft.TestPlatform.ObjectModel/17.11.1": "E2jZqAU6JeWEVsyOEOrSW1o1bpHLgb25ypvKNB/moBXPVsFYBPd/Jwi7OrYahG50J83LfHzezYI+GaEkpAotiA==",
+      "Microsoft.TestPlatform.TestHost/17.11.1": "DnG+GOqJXO/CkoqlJWeDFTgPhqD/V6VqUIL3vINizCWZ3X+HshCtbbyDdSHQQEjrc2Sl/K3yaxX6s+5LFEdYuw==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-consumer-final/build/obj/LatticeDbSharp.Bolt.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "LatticeDbSharp/0.3.0-graph-preview.1": "8O+f9dEz+5SwyqRVdn9EEIgUzP2g6GIlJKjlO8EWTl+wbiyGARSqpnOOPuvmZF8PCXNMlCEXjruHd8Dkms8VuA==",
+      "Microsoft.CodeCoverage/17.11.1": "nPJqrcA5iX+Y0kqoT3a+pD/8lrW/V7ayqnEJQsTonSoPz59J8bmoQhcSN4G8+UJ64Hkuf0zuxnfuj2lkHOq4cA==",
+      "Microsoft.NET.Test.Sdk/17.11.1": "U3Ty4BaGoEu+T2bwSko9tWqWUOU16WzSFkq6U8zve75oRBMSLTBdMAZrVNNz1Tq12aCdDom9fcOcM9QZaFHqFg==",
+      "Microsoft.TestPlatform.ObjectModel/17.11.1": "E2jZqAU6JeWEVsyOEOrSW1o1bpHLgb25ypvKNB/moBXPVsFYBPd/Jwi7OrYahG50J83LfHzezYI+GaEkpAotiA==",
+      "Microsoft.TestPlatform.TestHost/17.11.1": "DnG+GOqJXO/CkoqlJWeDFTgPhqD/V6VqUIL3vINizCWZ3X+HshCtbbyDdSHQQEjrc2Sl/K3yaxX6s+5LFEdYuw==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-managed-final/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.31": "OJdAGATV2QoVWL11zlDLEluA06q8rK+cgZR47ohrO8V+Qj5z9dlvN7bG9/0e5t0IOe+yD8tREC0bpsEgDGrzIQ=="
+    }
+  },
+  "win-managed-final/build/obj/BoltSharp.DriverIntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-managed-final/build/obj/BoltSharp.DriverInteropTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-managed-final/build/obj/BoltSharp.IntegrationTests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Neo4j.Driver/6.4.0": "y4HRrzUL3B3TxOMhF7BFgm7mAQxXporngAx+MN3KrR73T8Von316tkzcP+8knmfqlEFlfJ9y5QaM/l4j3gvn/A==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.IO.Pipelines/8.0.0": "FHNOatmUq0sqJOkTx+UF/9YK1f180cnW5FVqnQMvYUN0elp6wFzbtPSiqbo1/ru8ICp43JM1i7kKkk6GsNGHlA==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-managed-final/build/obj/BoltSharp.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-races-final/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.31": "OJdAGATV2QoVWL11zlDLEluA06q8rK+cgZR47ohrO8V+Qj5z9dlvN7bG9/0e5t0IOe+yD8tREC0bpsEgDGrzIQ=="
+    }
+  },
+  "win-races-final/build/obj/BoltSharp.Tests/project.assets.json": {
+    "targets": [
+      "net8.0"
+    ],
+    "packages": {
+      "Microsoft.CodeCoverage/17.12.0": "4svMznBd5JM21JIG2xZKGNanAHNXplxf/kQDFfLHXQ3OnpJkayRK/TjacFjA+EYmoyuNXHo/sOETEfcYtAzIrA==",
+      "Microsoft.NET.Test.Sdk/17.12.0": "kt/PKBZ91rFCWxVIJZSgVLk+YR+4KxTuHf799ho8WNiK5ZQpJNAEZCAWX86vcKrs+DiYjiibpYKdGZP6+/N17w==",
+      "Microsoft.TestPlatform.ObjectModel/17.12.0": "TDqkTKLfQuAaPcEb3pDDWnh7b3SyZF+/W9OZvWFp6eJCIiiYFdSB6taE2I6tWrFw5ywhzOb6sreoGJTI6m3rSQ==",
+      "Microsoft.TestPlatform.TestHost/17.12.0": "MiPEJQNyADfwZ4pJNpQex+t9/jOClBGMiCiVVFuELCMSX2nmNfvUor3uFVxNNCg30uxDP8JDYfPnMXQzsfzYyg==",
+      "Newtonsoft.Json/13.0.1": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "System.Reflection.Metadata/1.6.0": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
+      "xunit/2.9.2": "7LhFS2N9Z6Xgg8aE5lY95cneYivRMfRI8v+4PATa4S64D5Z/Plkg0qa8dTRHSiGRgVZ/CL2gEfJDE5AUhOX+2Q==",
+      "xunit.abstractions/2.0.3": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "xunit.analyzers/1.16.0": "hptYM7vGr46GUIgZt21YHO4rfuBAQS2eINbFo16CV/Dqq+24Tp+P5gDCACu1AbFfW4Sp/WRfDPSK8fmUUb8s0Q==",
+      "xunit.assert/2.9.2": "QkNBAQG4pa66cholm28AxijBjrmki98/vsEh4Sx5iplzotvPgpiotcxqJQMRC8d7RV7nIT8ozh97957hDnZwsQ==",
+      "xunit.core/2.9.2": "O6RrNSdmZ0xgEn5kT927PNwog5vxTtKrWMihhhrT0Sg9jQ7iBDciYOwzBgP2krBEk5/GBXI18R1lKvmnxGcb4w==",
+      "xunit.extensibility.core/2.9.2": "Ol+KlBJz1x8BrdnhN2DeOuLrr1I/cTwtHCggL9BvYqFuVd/TUSzxNT5O0NxCIXth30bsKxgMfdqLTcORtM52yQ==",
+      "xunit.extensibility.execution/2.9.2": "rKMpq4GsIUIJibXuZoZ8lYp5EpROlnYaRpwu9Zr0sRZXE7JqJfEEbCsUriZqB+ByXCLFBJyjkTRULMdC+U566g==",
+      "xunit.runner.visualstudio/2.8.2": "vm1tbfXhFmjFMUmS4M0J0ASXz3/U5XvXBa6DOQUL3fEz4Vt6YPhv+ESCarx6M6D+9kJkJYZKCNvJMas1+nVfmQ=="
+    }
+  },
+  "win-trim10-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.31": "OJdAGATV2QoVWL11zlDLEluA06q8rK+cgZR47ohrO8V+Qj5z9dlvN7bG9/0e5t0IOe+yD8tREC0bpsEgDGrzIQ=="
+    }
+  },
+  "win-trim10-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/10.0.12": "xi+BDjFpW+Sb+MHFHaH6Y/gV9I8BluFwRXc1QyCdoZbIK26eNiBeFuMTe/FMwc33G1wdHCyDg7CVTmb8OdQrMQ=="
+    }
+  },
+  "win-trim10-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net10.0",
+      "net10.0/win-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.NET.ILLink.Tasks/10.0.12": "xi+BDjFpW+Sb+MHFHaH6Y/gV9I8BluFwRXc1QyCdoZbIK26eNiBeFuMTe/FMwc33G1wdHCyDg7CVTmb8OdQrMQ=="
+    }
+  },
+  "win-trim8-final/harness/build/obj/BoltSharp/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
+    }
+  },
+  "win-trim8-final/harness/build/obj/BoltSharp.AotHarness/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
+    }
+  },
+  "win-trim8-final/package/build/obj/BoltSharp.AotConsumerPackage/project.assets.json": {
+    "targets": [
+      "net8.0",
+      "net8.0/win-x64"
+    ],
+    "packages": {
+      "BoltSharp/1.0.0-preview.3": "llUtfjR72m3isn/bWYJzo/2CLN3dSX9ElFrFQ/WTqUlxMXPHaQGJmPU4nA7sMK8akd9YXSayBPhg2usHbxzzDQ==",
+      "Microsoft.NET.ILLink.Tasks/8.0.34": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
+    }
+  }
+}
+{
+  "logsChecked": 44,
+  "unexpectedIlWarnings": []
+}

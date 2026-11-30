@@ -1,0 +1,75 @@
+  Determining projects to restore...
+  Restored C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01\tests\BoltSharp.DriverInteropTests\BoltSharp.DriverInteropTests.csproj (in 1.37 sec).
+  1 of 2 projects are up-to-date for restore.
+  BoltSharp -> D:\temp\boltsharp-consumer-remed-01\win-managed-final\build\bin\BoltSharp\release\BoltSharp.dll
+  BoltSharp.DriverInteropTests -> D:\temp\boltsharp-consumer-remed-01\win-managed-final\build\bin\BoltSharp.DriverInteropTests\release\BoltSharp.DriverInteropTests.dll
+Test run for D:\temp\boltsharp-consumer-remed-01\win-managed-final\build\bin\BoltSharp.DriverInteropTests\release\BoltSharp.DriverInteropTests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.31)
+[xUnit.net 00:00:00.91]   Discovering: BoltSharp.DriverInteropTests
+[xUnit.net 00:00:00.97]   Discovered:  BoltSharp.DriverInteropTests
+[xUnit.net 00:00:00.97]   Starting:    BoltSharp.DriverInteropTests
+  Passed BoltSharp.DriverInteropTests.Scenarios.AuthenticationTests.B5B2_21_MissingVerifier_FailsClosed [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.AuthenticationTests.B5B2_22_AuthenticationFailure_IsTerminal_NoRetryOnConnection [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.AuthenticationTests.B5B2_20_InvalidCredentials_RejectedAndNoRunExecuted [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CapabilityBoundaryTests.B5B10_04_ExplicitDatabaseSelection_Refused_AllowlistPreserved [5 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CapabilityBoundaryTests.B5B10_01_ExplicitTransaction_Refused_WithoutExecution [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CapabilityBoundaryTests.B5B10_03_RoutingScheme_Refused_NoSilentSuccess [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CapabilityBoundaryTests.B5B10_02_ManagedTransactionCallback_Refused [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CapabilityBoundaryTests.B5B10_05_BeginRefusal_DriverObservesAcceptedProtocolFailure [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_05_HelloAndLogon_MetadataShapesAndSuccessPayloads [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_06_ConnectionCloseSequence_ResetThenGoodbye [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_07_DriverVisibleNegotiatedProtocolVersion [3 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_01_VerifyConnectivity_PlaintextLoopback_Succeeds [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_04_ServerRejectsAllVersions_DriverFailsWithoutHello [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_03_ConventionalFallback_ManifestDisabled_StillNegotiates58 [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ConnectivityTests.B5B2_02_ManifestHandshake_ProposalsOfferSelectionAndPipelinedHello [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CursorLifecycleTests.B5B6_03_DiscardOnPartialConsumption_RetiresResult_ConnectionReusable [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CursorLifecycleTests.B5B6_04_SessionDisposalWithOutstandingResult_RetiresOperation [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CursorLifecycleTests.B5B6_05_RepeatedSupportedQueries_SingleConnection_NoRetryOrDuplicate [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CursorLifecycleTests.B5B6_01_MultipleRecords_AllDeliveredInOnePull [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.CursorLifecycleTests.B5B6_02_FiniteFetchSize_DrivesHasMorePagination [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ErrorInteropTests.B5B8_03_NoAutomaticRetry_WithAndWithoutExplicitRetryDisabling [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ErrorInteropTests.B5B8_04_FailureIsolation_SubsequentQueriesRemainCorrect [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ErrorInteropTests.B5B8_02_LiveDriverIgnored_PipelinedFailureSequence [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ErrorInteropTests.B5B8_01_UnsupportedQuery_Refused_DriverErrorClassification [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.GraphQueryTests.B5B4_02_GraphQuery_WireCapture_RecordMatchesAcceptedGoldenBytes [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.GraphQueryTests.B5B4_01_GraphQuery_OfficialDriverMaterializesTypedValues [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.LifecycleAndMultiClientTests.B5B9_02_MultiClient_TwoDrivers_IsolatedAndInterleaved [6 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.LifecycleAndMultiClientTests.B5B9_03_DriverRecovery_AfterServerSideConnectionLoss [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.LifecycleAndMultiClientTests.B5B9_01_ServerShutdown_DuringActiveDriverConnection [6 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ParameterInteropTests.B5B5_01_TypedParameters_ArePreservedThroughDriverAndBackend [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ParameterInteropTests.B5B5_03_QueryLikeStringPayload_IsReturnedVerbatim_NotExecuted [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ParameterInteropTests.B5B5_02_ExplicitNull_VersusMissingParameter [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.PlaintextTerminalCloseInteropTests.RefusalFollowedByPooledRecoveryAndShutdown(tls: True) [5 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.PlaintextTerminalCloseInteropTests.RefusalFollowedByPooledRecoveryAndShutdown(tls: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "ReadOnlyViolation", status: "08N08", code: "Neo.ClientError.General.ForbiddenOnReadOnlyDatabas"···, driverType: typeof(Neo4j.Driver.ClientException), retriable: False) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "LegacyRefusal", status: "50N42", code: "Neo.ClientError.Request.Invalid", driverType: typeof(Neo4j.Driver.ProtocolException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "Cancelled", status: "25N14", code: "Neo.ClientError.Transaction.Terminated", driverType: typeof(Neo4j.Driver.ClientException), retriable: False) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "Unsupported", status: "51N31", code: "Neo.ClientError.Statement.UnsupportedOperationErro"···, driverType: typeof(Neo4j.Driver.ClientException), retriable: False) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "ReadRow", status: "25N14", code: "Neo.ClientError.Transaction.Terminated", driverType: typeof(Neo4j.Driver.ClientException), retriable: False) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "InvalidQuery", status: "42001", code: "Neo.ClientError.Statement.SyntaxError", driverType: typeof(Neo4j.Driver.ClientException), retriable: False) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "Fields", status: "08N09", code: "Neo.TransientError.General.DatabaseUnavailable", driverType: typeof(Neo4j.Driver.TransientException), retriable: True) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "Forbidden", status: "42NFF", code: "Neo.ClientError.Security.Forbidden", driverType: typeof(Neo4j.Driver.ForbiddenException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "Unavailable", status: "08N09", code: "Neo.TransientError.General.DatabaseUnavailable", driverType: typeof(Neo4j.Driver.TransientException), retriable: True) [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "AuthenticationRequired", status: "50N42", code: "Neo.ClientError.Security.Unauthorized", driverType: typeof(Neo4j.Driver.AuthenticationException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "Unexpected", status: "50N00", code: "Neo.DatabaseError.General.UnknownError", driverType: typeof(Neo4j.Driver.DatabaseException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "UndefinedKind", status: "50N00", code: "Neo.DatabaseError.General.UnknownError", driverType: typeof(Neo4j.Driver.DatabaseException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "LegacyException", status: "50N00", code: "Neo.DatabaseError.General.UnknownError", driverType: typeof(Neo4j.Driver.DatabaseException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ProviderFailureMappingTests.ExactWireAndDriverFailureWithSuccessfulFollowup(query: "LegacyCancellation", status: "50N00", code: "Neo.DatabaseError.General.UnknownError", driverType: typeof(Neo4j.Driver.DatabaseException), retriable: False) [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ScalarQueryTests.B5B3_04_HomeDatabaseMetadata_NotRequiredByDriver_NoResolutionRequest [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ScalarQueryTests.B5B3_01_ScalarAutoCommit_ReturnsInteger42_AndConnectionStaysUsable [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ScalarQueryTests.B5B3_03_TerminalSuccessWithoutHasMore_IsExhaustion_NoExtraPull [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.ScalarQueryTests.B5B3_02_ScalarQuery_WireCapture_RunExtraPullAndTerminalSuccess [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.TlsInteropTests.B5B7_02_BoltS_SystemTrust_RejectsTestCertificate [4 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.TlsInteropTests.B5B7_01_BoltSsc_SelfSigned_FullQueryFlow [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.TlsInteropTests.B5B7_05_InvalidCredentials_OverTls_RejectedWithoutDowngrade [2 s]
+  Passed BoltSharp.DriverInteropTests.Scenarios.TlsInteropTests.B5B7_03_CaTrustedTls_IsolatedTrustListArrangement [2 s]
+[xUnit.net 00:03:05.42]   Finished:    BoltSharp.DriverInteropTests
+  Passed BoltSharp.DriverInteropTests.Scenarios.TlsInteropTests.B5B7_04_PlaintextAgainstTlsListener_FailsClosed_NoDowngrade [4 s]
+
+Test Run Successful.
+Total tests: 57
+     Passed: 57
+ Total time: 3.1277 Minutes
+Results File: C:\Users\Laszlos\source\repos\Solo\boltsharp-consumer-remed-01-evidence\raw\test-results\win-managed-final-driver-interop.trx
