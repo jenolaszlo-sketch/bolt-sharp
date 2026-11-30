@@ -112,7 +112,7 @@ try {
     Fail 'artifact-extractable' "Artifact archive could not be extracted: $($_.Exception.Message)"
 }
 
-$artifactFiles = @(Get-ChildItem -LiteralPath $work -Recurse -File)
+$artifactFiles = @(Get-ChildItem -LiteralPath $work -Recurse -File -Force)
 $artifactNames = @($artifactFiles | ForEach-Object { $_.FullName.Substring($work.Length + 1).Replace('\', '/') })
 $nupkgs = @($artifactFiles | Where-Object { $_.Extension -eq '.nupkg' })
 $snupkgs = @($artifactFiles | Where-Object { $_.Extension -eq '.snupkg' })
@@ -155,7 +155,9 @@ if ($nupkgs[0].Name -ne $expectedFileName) { Fail 'package-filename-matches-auth
 $pkgExtract = Join-Path $work '_pkg'
 New-Item -ItemType Directory -Force -Path $pkgExtract | Out-Null
 [IO.Compression.ZipFile]::ExtractToDirectory($packagePath, $pkgExtract)
-$pkgEntries = @(Get-ChildItem -LiteralPath $pkgExtract -Recurse -File | ForEach-Object { $_.FullName.Substring($pkgExtract.Length + 1).Replace('\', '/') } | Sort-Object)
+# -Force is required on Linux: the package's _rels/.rels entry is a dotfile there and would
+# otherwise be skipped as hidden, failing the exact entry inventory.
+$pkgEntries = @(Get-ChildItem -LiteralPath $pkgExtract -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($pkgExtract.Length + 1).Replace('\', '/') } | Sort-Object)
 
 $requiredEntries = @(
     '_rels/.rels', 'BoltSharp.nuspec', 'LICENSE', 'README.md',
