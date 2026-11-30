@@ -164,7 +164,11 @@ jobs:
           $prov = Get-Content (Join-Path $tmp 'provenance.json') -Raw | ConvertFrom-Json
           $hash = (Get-FileHash $pkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $size = (Get-Item $pkg.FullName).Length
-          $dll = Join-Path $tmp 'lib/net8.0/BoltSharp.dll'
+          # The artifact archive contains the nupkg, not an extracted package: the assembly
+          # lives inside the nupkg and must be extracted before it can be hashed.
+          $pkgExtract = Join-Path $tmp 'pkg'
+          [IO.Compression.ZipFile]::ExtractToDirectory($pkg.FullName, $pkgExtract)
+          $dll = Join-Path $pkgExtract 'lib/net8.0/BoltSharp.dll'
           $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
           $dllSize = (Get-Item $dll).Length
           $record = [ordered]@{

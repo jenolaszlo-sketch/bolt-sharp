@@ -132,7 +132,11 @@ jobs:
           if ($hash -ne $env:EXPECTED_PACKAGE_SHA256) {
             throw "Artifact package digest $hash does not match the authorized $env:EXPECTED_PACKAGE_SHA256."
           }
-          $dll = Join-Path $tmp 'lib/net8.0/BoltSharp.dll'
+          # The artifact archive contains the nupkg, not an extracted package: the assembly
+          # lives inside the nupkg and must be extracted before it can be hashed.
+          $pkgExtract = Join-Path $tmp 'pkg'
+          [IO.Compression.ZipFile]::ExtractToDirectory($pkg.FullName, $pkgExtract)
+          $dll = Join-Path $pkgExtract 'lib/net8.0/BoltSharp.dll'
           if (-not (Test-Path -LiteralPath $dll)) { throw 'The artifact does not contain lib/net8.0/BoltSharp.dll.' }
           $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Artifact assembly SHA256: $dllHash"

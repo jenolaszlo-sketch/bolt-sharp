@@ -25,6 +25,15 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
+# Resolve both roots to absolute paths. The relative-path computation below
+# ($file.FullName.Substring($sourceDir.Length + 1)) is only correct when $sourceDir is
+# absolute; the workflows invoke this script with -RepositoryRoot ., so a relative root
+# must be resolved first or every copied file lands at a wrong relative path.
+$RepositoryRoot = (Resolve-Path -LiteralPath $RepositoryRoot).ProviderPath
+if (-not [IO.Path]::IsPathRooted($DestinationRoot)) {
+    $DestinationRoot = [IO.Path]::GetFullPath((Join-Path (Get-Location).Path $DestinationRoot))
+}
+
 $projects = @($ProjectFilter -split '\|' | Where-Object { $_ })
 $copied = New-Object System.Collections.ArrayList
 $rewritten = New-Object System.Collections.ArrayList
