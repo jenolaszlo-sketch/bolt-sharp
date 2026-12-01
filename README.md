@@ -8,7 +8,9 @@ BoltSharp develops reusable building blocks for communicating using Bolt, with a
 
 ## Status and scope
 
-**Preview release (1.0.0-preview.2).** The Windows transport layer (Bolt 5.8 / PackStream 1.0) has been independently qualified. Full Bolt server functionality and interoperability with any particular driver or Neo4j Browser version should **not** be assumed from the project's name or roadmap.
+**Maintenance mode.** BoltSharp **1.0.0-preview.3 is published** (NuGet package `BoltSharp.1.0.0-preview.3`, tag `v1.0.0-preview.3`, GitHub release "BoltSharp 1.0.0-preview.3"). The repository is in maintenance mode: no new implementation workstreams are active, and any future change requires explicit owner reactivation. Published packages, tags and releases are preserved unchanged.
+
+The Windows and Linux transport layers (Bolt 5.8 / PackStream 1.0) have been independently qualified. Full Bolt server functionality and interoperability with any particular driver or Neo4j Browser version should **not** be assumed from the project's name or roadmap.
 
 The qualified scope includes:
 
@@ -37,7 +39,7 @@ Passing local tests does not, by itself, establish compatibility with third-part
 ## Installation
 
 ```sh
-dotnet add package BoltSharp --version 1.0.0-preview.2
+dotnet add package BoltSharp --version 1.0.0-preview.3
 ```
 
 ## Minimal usage
@@ -96,12 +98,22 @@ A Bolt-compatible endpoint does not necessarily provide Neo4j database semantics
 
 **Known limitations:**
 - **Preview release** — API may evolve based on interoperability feedback
-- **Windows-only qualification** — Native Linux formal qualification pending separate commission
 - **F5 L3/L4 diagnostics** not run — separate harness-owned `SslStream` shutdown path
 - **Bolt 6.x / PackStream 1.1** not supported
 - **WebSocket/WSS transport** not implemented
 - **Routing / clustering** not implemented (single-node backend)
 - **Live client interoperability** not yet validated with Neo4j Browser or official drivers
+
+**Explicitly deferred work:** Bolt 6.x / PackStream 1.1 support, WebSocket/WSS transport, routing/clustering, live driver/Browser interoperability validation, and any post-preview feature work are deferred until the owner reactivates the project out of maintenance mode.
+
+## Publication mechanism and evidence
+
+Releases are published only through the controlled mechanism documented in [`publication/README.md`](publication/README.md):
+
+- `.github/workflows/publish.yml` builds nothing. It retrieves the exact qualified artifact by immutable artifact id from the producer run, verifies it against an owner authorization record committed at `publication/authorization.json` on the release tag, and only then transports the verified bytes.
+- The preview.3 authorization (commit `091fb9716dde694d404b5f139bcd7cb897a28420`, carried by tag `v1.0.0-preview.3`) is **bound to exactly one artifact**: producer run `46419894500`, artifact id `15378820542`, package SHA-256 `c89de038f6c1db8854e15895fe3c142036d3cea36e608ebf0ea7efab011df63e`, version `1.0.0-preview.3`, release tag `v1.0.0-preview.3`. It cannot authorize a different artifact, version, or any future publication; any new publication requires a new qualification and a new owner authorization. The record is preserved as immutable historical evidence.
+- The sealed publication-readiness and publication records, the qualified artifact itself, and all qualification and interruption-recovery evidence are durably retained (non-expiring) in the private evidence repository `jenolaszlo-sketch/boltsharp-publication-evidence` (with a per-file SHA-256 manifest), not only in expiring GitHub Actions artifact storage.
+- Permanent controls retained in this repository: the publication gate tests (`.github/scripts/run-publication-gate-controls.ps1`, exercised by `.github/workflows/pub-gate-verify.yml`), the artifact verifier (`.github/scripts/verify-publication-artifact.ps1`), the safe JSON serialization utilities and serialization regression tests used by the reconciliation tooling, and the custody/authorization contract in `publication/`.
 
 ## Native AOT Compatibility
 

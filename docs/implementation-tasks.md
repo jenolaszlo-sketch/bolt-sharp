@@ -1,8 +1,8 @@
 # BoltSharp implementation ledger — small-model assignments
 
-**Status:** Proposed; implementation has not started.  
+**Status:** Maintenance mode. BoltSharp **1.0.0-preview.3 is published** (NuGet, tag `v1.0.0-preview.3`, GitHub release). The implementation, remediation, qualification and publication workstreams are closed within their accepted scope; the ledger below is historical. New work requires explicit owner reactivation.  
 **Governing contract:** [boltsharp-spec.md](boltsharp-spec.md)  
-**Working policy:** One canonical checkout. Review and merge the spec branch first. Then implement sequential small slices on `main` unless an isolated high-risk experiment requires a short-lived branch. No linked worktrees or package publication by default.
+**Working policy:** One canonical checkout (`main` is the sole development branch). No linked worktrees and no package publication by default; publication only via the controlled mechanism in [`publication/README.md`](../publication/README.md).
 
 ## How to use with inexpensive/free coding models
 

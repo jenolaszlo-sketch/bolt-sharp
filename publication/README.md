@@ -5,8 +5,13 @@ authorization record. The record is a JSON file committed at `publication/author
 the release tag that carries the publication. The publication workflow refuses to run when the
 record is absent, malformed, incomplete, or inconsistent with the artifact.
 
-This directory intentionally contains **no** authorization record. A record is created only in the
-separately authorized publication commission, after the artifact has been independently qualified.
+The effective preview.3 authorization record is committed at `publication/authorization.json` (commit
+`091fb9716dde694d404b5f139bcd7cb897a28420`, carried by tag `v1.0.0-preview.3`). It is preserved as
+immutable historical evidence: it is bound to exactly one qualified artifact (producer run
+`46419894500`, artifact id `15378820542`, package SHA-256
+`c89de038f6c1db8854e15895fe3c142036d3cea36e608ebf0ea7efab011df63e`, version `1.0.0-preview.3`) and cannot
+authorize a different artifact, version, or any future publication. Any new publication requires a new
+preparation run, a new independent qualification, and a new, separately authorized record.
 
 ## Release invariant
 
