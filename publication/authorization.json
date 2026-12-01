@@ -1,0 +1,23 @@
+{
+ "schema": "boltsharp.publication.authorization/v1",
+ "packageId": "BoltSharp",
+ "packageVersion": "1.0.0-preview.3",
+ "packageSha256": "c89de038f6c1db8854e15895fe3c142036d3cea36e608ebf0ea7efab011df63e",
+ "packageSize": 216486,
+ "assemblySha256": "0d6aca2cb0930710ab363c2056a79e8ac1236e43d0c57a182d7f5c6fef69796c",
+ "assemblySize": 309760,
+ "combinedFingerprintSha256": "c8a396fc5b83872cfd9b5993e11fae2cd4b3760b0853ad96f222a4d50375c431",
+ "artifactRunId": "46419894500",
+ "artifactId": "15378820542",
+ "sourceCommit": "5d4c720ac7e815dabc562f5b7476b92ce94f4409",
+ "sourceTree": "015df6c767cea9d3cd53066867f0267f5e0eea83",
+ "sourceBranch": "refs/heads/main",
+ "buildSdkVersion": "10.0.401",
+ "buildRunner": "ubuntu-latest",
+ "releaseTag": "v1.0.0-preview.3",
+ "authorizedBy": "jenolaszlo-sketch (repository owner)",
+ "authorizedAt": "2026-12-01T00:27:51.642Z",
+ "authorizationNote": "Effective owner authorization, materialized under commission BOLTSHARP-PUB-01 from the owner's explicit authorization message for the controlled publication of BoltSharp 1.0.0-preview.3, strictly within the sealed publication-readiness record results/pub-prep-02-readiness-record.json (SHA-256 5ee7dcf9bab0519e0e545da43c4f8be068151f9208b98208911a911e8483098e, seal verified in results/pub-01-pre-verification.json). Provenance: prepared from the review draft results/authorization.proposed.json; every identity field was resolved from the authoritative sealed records (publication/prep-artifact-custody.json and the readiness record), not from abbreviated hashes: integrated tooling revision f6acf1c70cba0224fc42e7bf5aa66a0a37a6d5b2, producer source revision 5d4c720ac7e815dabc562f5b7476b92ce94f4409, producer run 46419894500, artifact id 15378820542, package sha256 c89de038f6c1db8854e15895fe3c142036d3cea36e608ebf0ea7efab011df63e. The authorization applies exclusively to the previously qualified and preserved artifact; it does not authorize rebuilding, replacing or modifying the package.",
+ "commission": "BOLTSHARP-PUB-01",
+ "readinessRecordSha256": "5ee7dcf9bab0519e0e545da43c4f8be068151f9208b98208911a911e8483098e"
+}
